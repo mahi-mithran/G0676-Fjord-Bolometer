@@ -1,0 +1,44 @@
+import { GATE } from './game.js';
+import { done, RANGE } from './heat.js';
+export function createRenderer(cv) {
+  const g = cv.getContext('2d'), m = document.createElement('canvas'); m.width = 800; m.height = 500; const mg = m.getContext('2d');
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  return (s) => {
+    g.save(); g.clearRect(0, 0, 800, 500);
+    if (!s.L) { g.fillStyle = '#050b18'; g.fillRect(0, 0, 800, 500); g.restore(); return; }
+    const T = s.L.theme, zero = s.fric.mode === 'zero', c = s.clock;
+    if (!calm && s.fx.shake) g.translate((Math.random() - 0.5) * s.fx.shake, (Math.random() - 0.5) * s.fx.shake);
+    const bg = g.createLinearGradient(0, 0, 0, 500); bg.addColorStop(0, T.bg[0]); bg.addColorStop(1, T.bg[1]); g.fillStyle = bg; g.fillRect(-20, -20, 840, 540);
+    for (let i = 0; i < 3; i++) { g.fillStyle = T.aur; g.globalAlpha = 0.1; g.beginPath(); g.moveTo(0, 0);
+      for (let x = 0; x <= 800; x += 40) g.lineTo(x, 60 + i * 50 + Math.sin(x / 120 + c * 0.4 + i * 2) * 30); g.lineTo(800, 0); g.fill(); }
+    g.globalAlpha = 1;
+    if (zero) { g.fillStyle = '#fff'; for (let i = 0; i < 50; i++) g.fillRect((i * 97) % 800, (i * 53) % 500, 1.5, 1.5); }
+    g.fillStyle = 'rgba(207,232,243,.22)'; for (const [x, y, w, h] of s.ch.walls || []) g.fillRect(x, y, w, h);
+    const ok = done(s.heat); g.lineWidth = 2; g.fillStyle = ok ? 'rgba(90,255,150,.4)' : 'rgba(255,90,90,.25)'; g.beginPath(); g.arc(GATE.x, GATE.y, GATE.r, 0, 7); g.fill();
+    g.strokeStyle = ok ? '#7fff9f' : '#ff6a6a'; g.stroke();
+    for (const q of s.heat) if (q.rev) { const gr = g.createRadialGradient(q.x, q.y, 0, q.x, q.y, 80);
+      if (q.decoy) { gr.addColorStop(0, 'rgba(110,150,190,.6)'); gr.addColorStop(1, 'rgba(60,90,140,0)'); }
+      else { gr.addColorStop(0, 'rgba(255,240,160,.95)'); gr.addColorStop(0.35, 'rgba(255,140,40,.7)'); gr.addColorStop(0.7, 'rgba(60,120,255,.35)'); gr.addColorStop(1, 'rgba(30,60,200,0)'); }
+      g.fillStyle = gr; g.fillRect(q.x - 80, q.y - 80, 160, 160); }
+    for (const [x, y] of s.ch.switches || []) { g.fillStyle = '#9fe'; g.beginPath(); g.moveTo(x, y - 14); g.lineTo(x + 14, y); g.lineTo(x, y + 14); g.lineTo(x - 14, y); g.fill(); }
+    mg.globalCompositeOperation = 'source-over'; mg.clearRect(0, 0, 800, 500); mg.fillStyle = 'rgba(1,3,10,.93)'; mg.fillRect(0, 0, 800, 500);
+    mg.globalCompositeOperation = 'destination-out';
+    const hole = (x, y, r) => { const q = mg.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, 'rgba(0,0,0,1)'); q.addColorStop(1, 'rgba(0,0,0,0)'); mg.fillStyle = q; mg.fillRect(x - r, y - r, 2 * r, 2 * r); };
+    hole(s.rig.x, s.rig.y, 110); for (const q of s.heat) if (q.rev) hole(q.x, q.y, 90); hole(GATE.x, GATE.y, 60);
+    g.drawImage(m, 0, 0);
+    g.strokeStyle = 'rgba(207,232,243,.35)'; for (const [x, y, w, h] of s.ch.walls || []) g.strokeRect(x, y, w, h);
+    g.strokeStyle = zero ? '#7fe8ff' : '#ffb25a'; g.lineWidth = 5; g.strokeRect(2, 2, 796, 496);
+    for (const b of s.bergs.list) {
+      if (b.wt > 0) { g.globalAlpha = 0.3 + 0.3 * Math.sin(c * 12); g.fillStyle = '#ff6a4a'; g.beginPath(); g.ellipse(b.x, 490, b.r * 1.4, 8, 0, 0, 7); g.fill(); g.fillRect(b.x - 2, 0, 4, 26); g.globalAlpha = 1; }
+      else { g.fillStyle = '#e8f6ff'; g.beginPath(); for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283, r = b.r * (0.8 + 0.25 * ((i * 7) % 3) / 2); g.lineTo(b.x + Math.cos(a) * r, b.y + Math.sin(a) * r); } g.fill(); }
+    }
+    const r = s.rig; g.save(); g.translate(r.x, r.y); g.rotate(r.ang);
+    if (r.scanning) { g.fillStyle = `rgba(255,170,60,${0.18 + 0.1 * Math.sin(c * 30)})`; g.beginPath(); g.moveTo(0, 0); g.lineTo(RANGE, -RANGE * 0.1); g.lineTo(RANGE, RANGE * 0.1); g.fill(); }
+    g.fillStyle = '#dff3ff'; g.strokeStyle = T.glow; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 14, 0, 7); g.fill(); g.stroke();
+    g.fillStyle = T.glow; g.fillRect(4, -3, 22, 6); g.restore();
+    if (s.tgt) { g.strokeStyle = '#ffb070'; g.lineWidth = 4; g.beginPath(); g.arc(s.tgt.x, s.tgt.y, 22, -1.57, -1.57 + 6.283 * s.tgt.c); g.stroke(); }
+    for (const p of s.fx.p) { g.globalAlpha = Math.min(1, p.l * 2); g.fillStyle = p.c; g.fillRect(p.x - 2, p.y - 2, 4, 4); } g.globalAlpha = 1;
+    g.font = 'bold 16px system-ui,sans-serif'; g.textAlign = 'center';
+    for (const t of s.fx.txt) { g.globalAlpha = Math.min(1, t.l); g.fillStyle = t.c; g.fillText(t.t, t.x, t.y); } g.globalAlpha = 1; g.restore();
+  };
+}

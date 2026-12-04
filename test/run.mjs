@@ -1,0 +1,72 @@
+import { Game } from '../src/game.js';
+import { levels } from '../src/levels.js';
+import { newRig, updateRig, W, H, R } from '../src/rig.js';
+import { canSee, done } from '../src/heat.js';
+import { updateFric, newFric } from '../src/friction.js';
+let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
+const mk = () => { let seed = 7; const rng = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const v = { scenes: [], show(s) { this.scenes.push(s); }, hud() {} }; const inp = { read: () => ({ dx: 0, dy: 0, rot: 0, scan: false, aimTo: null }) };
+  return { g: new Game(v, inp, rng), v }; };
+const idle = { dx: 0, dy: 0, rot: 0, scan: false, aimTo: null };
+// scripted solution: place rig at a clear spot with line of sight, aim, hold scan; then place at the gate. 6s transit allowance per source.
+function solveChamber(g, log) {
+  for (const s of g.heat) {
+    if (s.decoy) continue;
+    let placed = false;
+    for (const [ox, oy] of [[-120, 0], [0, -120], [0, 120], [-80, -80], [-80, 80], [120, 0], [-200, 0], [0, -200], [0, 200]]) {
+      const x = s.x + ox, y = s.y + oy, r = g.rig; r.x = x; r.y = y; r.vx = r.vy = 0;
+      const clear = x > 20 && x < 780 && y > 20 && y < 480 && !(g.ch.walls || []).some(([a, b, w, h]) => x > a - 16 && x < a + w + 16 && y > b - 16 && y < b + h + 16);
+      if (clear && canSee(r, s, g.ch.walls || [])) { placed = true; break; }
+    }
+    if (!placed) throw new Error('no scan position for source');
+    const aim = { ...idle, scan: true, rot: 0 }; g.rig.ang = Math.atan2(s.y - g.rig.y, s.x - g.rig.x);
+    for (let i = 0; i < 300 && !s.rev && g.scene === 'playing'; i++) g.step(1 / 30, aim);
+    g.time -= 6; log.t += 6;
+  }
+  g.rig.x = 740; g.rig.y = 250; g.rig.vx = g.rig.vy = 0; g.step(1 / 30, idle);
+}
+{ // 2 + 7 full flow
+  const { g, v } = mk(); g.start(); const log = { t: 0 };
+  for (let li = 0; li < 6; li++) {
+    ok(g.li === li && g.scene === 'playing', `level ${li + 1} loaded`);
+    const n = levels[li].chambers.length; let ch = 0;
+    while (g.scene === 'playing' && ch < n) { solveChamber(g, log); ch++; }
+    ok(g.bergs.blocked < (levels[li].bergs?.limit ?? 99) && g.time > 0, `level ${li + 1} winnable (time left ${g.time.toFixed(0)}/${levels[li].time}, blocked ${g.bergs.blocked}, hull ${g.hull})`);
+    if (li < 5) { ok(g.scene === 'levelDone', `level ${li + 1} -> levelDone`); g.step(0.05, idle); g.next(); }
+  }
+  ok(g.scene === 'win', 'victory screen reached after level 6'); ok(g.score > 0, 'score ' + g.score);
+  // restart
+  g.restart(); ok(g.li === 0 && g.score === 0 && g.hull === 100 && g.scene === 'playing' && g.fx.p.length === 0, 'restart resets everything');
+}
+{ // game over: hull, block, timeout
+  let { g } = mk(); g.start(); g.li = 2; g.loadLevel(); g.hull = 20; g.bergs.list.push({ x: g.rig.x, y: g.rig.y, r: 28, wt: 0, vy: 50 }); g.step(0.016, idle);
+  ok(g.scene === 'over' && g.reason === 'Hull destroyed', 'game over: hull destroyed');
+  ({ g } = mk()); g.start(); g.li = 2; g.loadLevel(); g.bergs.blocked = 5; g.bergs.list.push({ x: 700, y: 478, r: 28, wt: 0, vy: 100 }); g.step(0.05, idle);
+  ok(g.scene === 'over' && g.reason === 'Route blocked', 'game over: route blocked');
+  ({ g } = mk()); g.start(); g.time = 0.01; g.step(0.05, idle); ok(g.scene === 'over' && g.reason === 'Time ran out', 'game over: timeout');
+}
+{ // physics
+  const hi = newRig(400, 250), zr = newRig(400, 250);
+  for (let i = 0; i < 20; i++) { updateRig(hi, { ...idle, dx: 1 }, 'high', 1 / 60); updateRig(zr, { ...idle, dx: 1 }, 'zero', 1 / 60); }
+  const vh = hi.vx, vz = zr.vx; for (let i = 0; i < 30; i++) { updateRig(hi, idle, 'high', 1 / 60); updateRig(zr, idle, 'zero', 1 / 60); }
+  ok(hi.vx < vh * 0.02 && zr.vx > vz * 0.8, `high stops (${vh.toFixed(0)}->${hi.vx.toFixed(2)}), zero drifts (${vz.toFixed(0)}->${zr.vx.toFixed(0)})`);
+  const b = newRig(700, 250); b.vx = 400; for (let i = 0; i < 60; i++) updateRig(b, idle, 'zero', 1 / 60);
+  ok(b.vx < 0 && b.x <= W - R && b.x >= R, 'zero-friction wall bounce, stays in bounds');
+  const f = newFric({ fric: 'alt' }); let flips = 0; for (let i = 0; i < 100 * 60; i++) if (updateFric(f, { fric: 'alt', period: 9 }, 1 / 60)) flips++;
+  ok(flips === 11, `friction alternates every 9s (${flips} flips in 100s)`);
+  const w = newRig(100, 250); w.vx = 400; for (let i = 0; i < 30; i++) updateRig(w, idle, 'zero', 1 / 60, [[200, 200, 24, 100]]); ok(w.x < 200, 'rig cannot pass through wall');
+}
+{ // scan
+  const { g } = mk(); g.start(); const s = g.heat[0]; g.rig.x = s.x - 150; g.rig.y = s.y; g.rig.ang = 0;
+  for (let i = 0; i < 20; i++) g.step(1 / 60, { ...idle, scan: true }); ok(!s.rev, 'partial hold does not reveal');
+  for (let i = 0; i < 60; i++) g.step(1 / 60, { ...idle, scan: true }); ok(s.rev, 'held scan reveals source');
+  ok(!done(g.heat), 'exit locked with sources remaining'); g.heat.forEach((x) => (x.rev = true)); ok(done(g.heat), 'all mapped unlocks exit');
+}
+{ // pause / reset / menu
+  const { g } = mk(); g.start(); g.li = 2; g.loadLevel(); g.bergs.t = 0.05; g.step(0.04, { ...idle, dx: 1 }); g.pause();
+  const snap = JSON.stringify([g.rig, g.fric, g.bergs, g.time, g.heat]); for (let i = 0; i < 100; i++) g.step(0.03, { ...idle, dx: 1, scan: true });
+  ok(g.scene === 'paused' && snap === JSON.stringify([g.rig, g.fric, g.bergs, g.time, g.heat]), 'pause freezes rig, scan, friction timer, icebergs, clock');
+  g.pause(); ok(g.scene === 'playing', 'resume'); g.score = 500; g.rig.x = 300; g.resetLevel(); ok(g.rig.x === 60 && g.li === 2 && g.hull === 100 && g.bergs.list.length === 0, 'reset level');
+  g.menu(); ok(g.scene === 'menu' && g.L === null, 'return to menu');
+}
+console.log(fails ? `${fails} FAILED` : 'ALL PASSED'); process.exit(fails ? 1 : 0);

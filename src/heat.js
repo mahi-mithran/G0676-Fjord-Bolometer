@@ -1,0 +1,26 @@
+export const RANGE = 300, SCAN_TIME = 0.8;
+export const newHeat = (ch) => ch.sources.map(([x, y, d]) => ({ x, y, decoy: !!d, rev: false, c: 0 }));
+export const mapped = (h) => h.filter((s) => !s.decoy && s.rev).length;
+export const total = (h) => h.filter((s) => !s.decoy).length;
+export const done = (h) => mapped(h) === total(h);
+const inWall = (x, y, ws) => ws.some(([a, b, w, hh]) => x >= a && x <= a + w && y >= b && y <= b + hh);
+export function canSee(r, s, walls = []) {
+  const d = Math.hypot(s.x - r.x, s.y - r.y);
+  for (let t = 10; t < d; t += 10) if (inWall(r.x + (s.x - r.x) * t / d, r.y + (s.y - r.y) * t / d, walls)) return false;
+  return true;
+}
+/** Charges the nearest unrevealed source in the beam. Updates stats {hit, miss}. */
+export function scanStep(h, r, dt, walls, st) {
+  const ev = []; let tgt = null, best = 1e9;
+  for (const s of h) {
+    if (s.rev) continue;
+    const d = Math.hypot(s.x - r.x, s.y - r.y);
+    let da = Math.atan2(s.y - r.y, s.x - r.x) - r.ang; da = Math.abs(Math.atan2(Math.sin(da), Math.cos(da)));
+    if (d < RANGE && da < 0.1 + 18 / Math.max(d, 1) && canSee(r, s, walls) && d < best) { best = d; tgt = s; }
+  }
+  if (!r.scanning) { for (const s of h) if (!s.rev) s.c = Math.max(0, s.c - dt * 1.5); return { ev, tgt: null }; }
+  if (!tgt) { st.miss += dt; return { ev, tgt: null }; }
+  st.hit += dt; tgt.c += dt / SCAN_TIME;
+  if (tgt.c >= 1) { tgt.rev = true; ev.push({ type: tgt.decoy ? 'decoy' : 'reveal', s: tgt }); }
+  return { ev, tgt };
+}

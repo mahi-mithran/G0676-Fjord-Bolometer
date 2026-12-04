@@ -1,0 +1,18 @@
+export const newBergs = (L) => ({ list: [], blocked: 0, t: L.bergs ? L.bergs.first : 0 });
+/** rush doubles the calving rate (final collapse chamber). Returns events. */
+export function updateBergs(b, L, rig, dt, rush, rng) {
+  const ev = [], c = L.bergs; if (!c) return ev;
+  b.t -= dt * (rush ? 2 : 1);
+  if (b.t <= 0) { b.t = c.every; b.list.push({ x: 120 + rng() * 580, y: 30, r: 28, wt: c.warn, vy: 0 }); ev.push({ type: 'warn' }); }
+  for (let i = b.list.length - 1; i >= 0; i--) {
+    const g = b.list[i];
+    if (g.wt > 0) { g.wt -= dt; if (g.wt <= 0) g.vy = c.speed * 2.2; continue; }
+    g.y += g.vy * dt;
+    if (Math.hypot(g.x - rig.x, g.y - rig.y) < g.r + 14) {
+      const a = Math.atan2(rig.y - g.y, rig.x - g.x); rig.vx += Math.cos(a) * 320; rig.vy += Math.sin(a) * 320;
+      b.list.splice(i, 1); ev.push({ type: 'hit', x: g.x, y: g.y }); continue;
+    }
+    if (g.y > 480) { b.list.splice(i, 1); b.blocked++; ev.push({ type: 'block' }); }
+  }
+  return ev;
+}

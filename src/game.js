@@ -1,0 +1,81 @@
+import { levels } from './levels.js';
+import { newRig, updateRig } from './rig.js';
+import { newHeat, scanStep, done, mapped, total } from './heat.js';
+import { newFric, updateFric, toggleFric } from './friction.js';
+import { newBergs, updateBergs } from './icebergs.js';
+export const GATE = { x: 760, y: 250, r: 34 };
+export class Game {
+  /** view: {show(scene, game), hud(game)}; input: {read()}; rng: () => [0,1) */
+  constructor(view, input, rng = Math.random) {
+    Object.assign(this, { view, input, rng, scene: 'menu', raf: 0, last: 0, li: 0, ci: 0, score: 0, base: 0, clock: 0, reason: '', auto: 0, summary: '' });
+    this.fx = { p: [], txt: [], shake: 0 }; this.L = null; this.ch = null; this.cool = 0;
+    this.show('menu');
+  }
+  show(s) { this.scene = s; this.view.show(s, this); }
+  start() { this.score = 0; this.li = 0; this.loadLevel(); }
+  restart() { this.start(); }
+  resetLevel() { if (!this.L) return; this.score = this.base; this.loadLevel(); }
+  menu() { this.L = null; this.fx = { p: [], txt: [], shake: 0 }; this.show('menu'); }
+  loadLevel() {
+    this.L = levels[this.li]; this.base = this.score; this.hull = 100; this.time = this.L.time;
+    this.fric = newFric(this.L); this.bergs = newBergs(this.L); this.stats = { hit: 0, miss: 0 }; this.ci = 0;
+    this.fx = { p: [], txt: [], shake: 0 }; this.loadChamber(); this.show('playing'); this.view.hud(this);
+  }
+  loadChamber() {
+    this.ch = this.L.chambers[this.ci]; this.rig = newRig(60, 250); this.heat = newHeat(this.ch);
+    this.bergs.list = []; this.cool = 1; this.tgt = null;
+  }
+  pause() { if (this.scene === 'playing') this.show('paused'); else if (this.scene === 'paused') this.show('playing'); }
+  over(reason) { this.reason = reason; this.burst(this.rig.x, this.rig.y, '#ff6a5a', 40); this.fx.shake = 14; this.show('over'); }
+  text(t, x, y, c = '#fff') { this.fx.txt.push({ t, x, y, c, l: 1.4 }); }
+  burst(x, y, c, n = 16, sp = 160) {
+    for (let i = 0; i < n; i++) { const a = this.rng() * 6.283, v = sp * (0.3 + this.rng()); this.fx.p.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 0.6 + this.rng() * 0.5, c }); }
+  }
+  step(dt, a) {
+    dt = Math.min(dt, 0.05); this.clock += dt; const fx = this.fx;
+    fx.p = fx.p.filter((p) => { p.x += p.vx * dt; p.y += p.vy * dt; return (p.l -= dt) > 0; });
+    fx.txt = fx.txt.filter((t) => { t.y -= 24 * dt; return (t.l -= dt) > 0; }); fx.shake = Math.max(0, fx.shake - dt * 30);
+    if (this.scene === 'levelDone') { this.auto -= dt; if (this.auto <= 0) this.next(); return; }
+    if (this.scene === 'win' && this.rng() < 0.4) this.burst(100 + this.rng() * 600, 80 + this.rng() * 300, ['#ffd34a', '#7fb0ff', '#3dffa0', '#ff7a5a'][(this.rng() * 4) | 0], 14, 200);
+    if (this.scene !== 'playing') return;
+    const L = this.L, r = this.rig;
+    this.time -= dt; if (this.time <= 0) { this.time = 0; return this.over('Time ran out'); }
+    if (updateFric(this.fric, L, dt)) { this.text(this.fric.mode === 'zero' ? 'ZERO FRICTION' : 'HIGH FRICTION', 400, 60, '#9fe'); fx.shake = 4; }
+    if (updateRig(r, a, this.fric.mode, dt, this.ch.walls) && Math.hypot(r.vx, r.vy) > 150) this.burst(r.x, r.y, '#cfe8f3', 5, 80);
+    if (r.thrust && this.rng() < 0.6) this.burst(r.x - Math.cos(r.ang) * 12, r.y - Math.sin(r.ang) * 12, '#9fdcff', 1, 50);
+    this.cool -= dt;
+    for (const [x, y] of this.ch.switches || []) if (this.cool <= 0 && Math.hypot(r.x - x, r.y - y) < 26) {
+      this.cool = 1; if (L.fric === 'switch') { toggleFric(this.fric); this.text(this.fric.mode === 'zero' ? 'ZERO FRICTION' : 'HIGH FRICTION', x, y - 20, '#9fe'); this.burst(x, y, '#9fe', 18); }
+    }
+    const sc = scanStep(this.heat, r, dt, this.ch.walls || [], this.stats); this.tgt = sc.tgt;
+    for (const e of sc.ev) {
+      if (e.type === 'reveal') { this.score += 100; this.text('+100 SOURCE', e.s.x, e.s.y - 20, '#ffb070'); this.burst(e.s.x, e.s.y, '#ff9a3a', 30); fx.shake = 5; if (done(this.heat)) this.text('EXIT UNLOCKED', 600, 250, '#7fff9f'); }
+      else { this.text('DECOY', e.s.x, e.s.y - 20, '#8ab'); this.burst(e.s.x, e.s.y, '#6a8fb0', 10); }
+    }
+    for (const e of updateBergs(this.bergs, L, r, dt, !!this.ch.rush, this.rng)) {
+      if (e.type === 'warn') this.text('CALVING!', 400, 100, '#ff8a6a');
+      if (e.type === 'hit') { this.hull -= 20; fx.shake = 12; this.burst(e.x, e.y, '#fff', 24); this.text('-20 HULL', r.x, r.y - 20, '#f66'); }
+      if (e.type === 'block') this.text(`ROUTE BLOCKED ${this.bergs.blocked}/${L.bergs.limit}`, 400, 440, '#f88');
+    }
+    if (L.bergs && this.bergs.blocked >= L.bergs.limit) return this.over('Route blocked');
+    if (this.hull <= 0) { this.hull = 0; return this.over('Hull destroyed'); }
+    if (done(this.heat) && Math.hypot(r.x - GATE.x, r.y - GATE.y) < GATE.r) this.chamberDone();
+    this.view.hud(this);
+  }
+  chamberDone() {
+    this.burst(GATE.x, GATE.y, '#7fff9f', 30);
+    if (++this.ci < this.L.chambers.length) { this.loadChamber(); this.text(`CHAMBER ${this.ci + 1}`, 400, 250, '#fff'); return; }
+    const acc = this.stats.hit / Math.max(0.01, this.stats.hit + this.stats.miss);
+    const sp = Math.round(this.time * 5), ac = Math.round(acc * 300), hl = Math.round(this.hull * 3);
+    this.score += sp + ac + hl; this.summary = `Speed +${sp} · Accuracy +${ac} (${Math.round(acc * 100)}%) · Hull +${hl}`;
+    this.auto = 4; this.show(this.li === levels.length - 1 ? 'win' : 'levelDone');
+  }
+  next() { if (this.scene !== 'levelDone') return; this.li++; this.loadLevel(); }
+  /** Single rAF loop for the page lifetime. */
+  run(draw) {
+    if (this.raf) return;
+    const tick = (t) => { const dt = Math.min(0.05, (t - (this.last || t)) / 1000); this.last = t; this.step(dt, this.input.read()); draw(this, dt); this.raf = requestAnimationFrame(tick); };
+    this.raf = requestAnimationFrame(tick);
+  }
+}
+export { mapped, total };

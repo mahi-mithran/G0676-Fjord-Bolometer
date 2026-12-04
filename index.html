@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>[G0676] Fjord Bolometer</title><link rel="stylesheet" href="styles/main.css"></head>
+<body data-scene="menu" data-level="1">
+<header id="hud" aria-label="Status">
+<div>LEVEL <b id="lvl">1 / 6</b></div><div>SCORE <b id="score">0</b></div><div>HULL <progress id="hull" max="100" value="100"></progress></div>
+<div>TIME <b id="time">0</b></div><div><b id="src">0 / 0 sources</b></div><div>CHAMBER <b id="ch">1/1</b></div>
+<div>FRICTION <b id="fr" class="high">HIGH</b></div><div>BLOCKED <b id="blk">–</b></div>
+<div class="btns"><button id="pbtn">Pause</button><button id="lbtn">Reset Level</button><button id="rbtn">Restart</button></div>
+</header>
+<main><canvas id="cv" width="800" height="500" tabindex="0" aria-label="Game field"></canvas>
+<div id="touch"><div class="pad"><button data-act="up">▲</button><button data-act="left">◀</button><button data-act="down">▼</button><button data-act="right">▶</button></div><button data-act="scan" class="scan">SCAN</button></div>
+<section class="panel" id="menu"><h1>Fjord Bolometer</h1><p class="sub">Map the hidden heat before the glacier seals the channel.</p>
+<button id="start" class="big">Start</button>
+<div class="card"><b>Controls</b><br>WASD / Arrows – thrust · Q / E – rotate sensor · Mouse – aim, hold to scan · Space – scan<br>R – reset level · Esc – pause · Touch: pad, SCAN button, drag to aim</div></section>
+<section class="panel" id="paused"><h2>Paused</h2><button id="resume" class="big">Resume</button><button id="m1">Menu</button></section>
+<section class="panel" id="levelDone"><h2>Level complete</h2><p id="sum"></p><button id="cont" class="big">Continue</button><p class="sub">Advancing automatically…</p></section>
+<section class="panel" id="over"><h2>Game over</h2><p id="reason"></p><button id="retry" class="big">Retry level</button><button id="again">Restart</button><button id="m2">Menu</button></section>
+<section class="panel" id="win"><h2>The fjord is mapped!</h2><p id="wsum"></p><button id="again2" class="big">Play again</button><button id="m3">Menu</button></section>
+</main>
+<script type="module" src="src/main.js"></script></body></html>
