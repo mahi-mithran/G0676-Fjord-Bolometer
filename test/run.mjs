@@ -3,7 +3,7 @@ import { levels } from '../src/levels.js';
 import { newRig, updateRig, W, H, R } from '../src/rig.js';
 import { canSee, done, rayEnd, beamPolygon, chargePct, heatSignal, RANGE, RANGE_TICKS } from '../src/heat.js';
 import { updateFric, newFric, fricStatus, driftIntensity } from '../src/friction.js';
-import { warnProgress, updateBergs } from '../src/icebergs.js';
+import { warnProgress, updateBergs, chamberHazards } from '../src/icebergs.js';
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 const mk = () => { let seed = 7; const rng = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const v = { scenes: [], show(s) { this.scenes.push(s); }, hud() {} }; const inp = { read: () => ({ dx: 0, dy: 0, rot: 0, scan: false, aimTo: null }) };
@@ -49,6 +49,10 @@ function solveChamber(g, log) {
   const dropEv = updateBergs(bs, levels[2], { x: 60, y: 250, vx: 0, vy: 0 }, 0.05, false, () => 0.5);
   updateBergs(bs, levels[2], { x: 60, y: 250, vx: 0, vy: 0 }, 0.1, false, () => 0.5);
   ok(dropEv.some((e) => e.type === 'drop') && bs.list[0].rot > 0 && bs.list[0].y > 30, 'calving emits drop event and rotates falling berg');
+  const hz1 = chamberHazards(levels[0], levels[0].chambers[0], { blocked: 0 });
+  const hz5 = chamberHazards(levels[4], levels[4].chambers[0], { blocked: 0 });
+  const hz6 = chamberHazards(levels[5], levels[5].chambers[3], { blocked: 3 });
+  ok(!hz1.bergs && !hz1.rush && hz5.switches && hz5.decoys && hz6.rush && Math.abs(hz6.blockedRatio - 1 / 3) < 0.01, 'chamberHazards identifies rush, switches, decoys, and blockage ratio');
   ({ g } = mk()); g.start(); g.time = 0.01; g.step(0.05, idle); ok(g.scene === 'over' && g.reason === 'Time ran out', 'game over: timeout');
 }
 { // physics

@@ -5,6 +5,17 @@ export function warnProgress(b, L) {
   return Math.max(0, Math.min(1, 1 - Math.max(0, b.wt) / total));
 }
 /** rush doubles the calving rate (final collapse chamber). Returns events. */
+/** Summarizes active chamber hazards for overlays and tests. */
+export function chamberHazards(L, ch, bergs) {
+  const limit = L?.bergs?.limit || 0;
+  return {
+    rush: !!ch?.rush,
+    bergs: !!L?.bergs,
+    switches: (ch?.switches || []).length > 0,
+    decoys: (ch?.sources || []).some((s) => !!s[2]),
+    blockedRatio: limit ? Math.min(1, (bergs?.blocked || 0) / limit) : 0,
+  };
+}
 export function updateBergs(b, L, rig, dt, rush, rng) {
   const ev = [], c = L.bergs; if (!c) return ev;
   b.t -= dt * (rush ? 2 : 1);

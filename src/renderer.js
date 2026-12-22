@@ -1,7 +1,7 @@
 import { GATE } from './game.js';
 import { done, RANGE, RANGE_TICKS, rayEnd, beamPolygon } from './heat.js';
 import { fricStatus, driftIntensity } from './friction.js';
-import { warnProgress } from './icebergs.js';
+import { warnProgress, chamberHazards } from './icebergs.js';
 export function createRenderer(cv) {
   const g = cv.getContext('2d'), m = document.createElement('canvas'); m.width = 800; m.height = 500; const mg = m.getContext('2d');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -34,11 +34,21 @@ export function createRenderer(cv) {
       }
       g.restore();
     }
-    for (const [x, y] of s.ch.switches || []) { g.fillStyle = '#9fe'; g.beginPath(); g.moveTo(x, y - 14); g.lineTo(x + 14, y); g.lineTo(x, y + 14); g.lineTo(x - 14, y); g.fill(); }
+    for (const [x, y] of s.ch.switches || []) {
+      const sp = calm ? 1 : 0.85 + 0.15 * Math.sin(c * 4);
+      g.save();
+      g.strokeStyle = 'rgba(150,255,238,0.45)'; g.lineWidth = 2;
+      g.beginPath(); g.arc(x, y, 22 * sp, 0, 7); g.stroke();
+      g.fillStyle = '#9fe'; g.beginPath(); g.moveTo(x, y - 14); g.lineTo(x + 14, y); g.lineTo(x, y + 14); g.lineTo(x - 14, y); g.closePath(); g.fill();
+      g.fillStyle = '#06242a'; g.font = 'bold 9px system-ui,sans-serif'; g.textAlign = 'center'; g.fillText('SW', x, y + 3);
+      g.restore();
+    }
     mg.globalCompositeOperation = 'source-over'; mg.clearRect(0, 0, 800, 500); mg.fillStyle = 'rgba(1,3,10,.93)'; mg.fillRect(0, 0, 800, 500);
     mg.globalCompositeOperation = 'destination-out';
     const hole = (x, y, r) => { const q = mg.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, 'rgba(0,0,0,1)'); q.addColorStop(1, 'rgba(0,0,0,0)'); mg.fillStyle = q; mg.fillRect(x - r, y - r, 2 * r, 2 * r); };
-    hole(s.rig.x, s.rig.y, 110); for (const q of s.heat) if (q.rev) { const k = 1 - Math.pow(1 - (q.revT ?? 1), 3); hole(q.x, q.y, 28 + 62 * k); } hole(GATE.x, GATE.y, 60);
+    hole(s.rig.x, s.rig.y, 110); for (const q of s.heat) if (q.rev) { const k = 1 - Math.pow(1 - (q.revT ?? 1), 3); hole(q.x, q.y, 28 + 62 * k); }
+    for (const [sx, sy] of s.ch.switches || []) hole(sx, sy, 52);
+    hole(GATE.x, GATE.y, 60);
     g.drawImage(m, 0, 0);
     g.strokeStyle = 'rgba(207,232,243,.35)'; for (const [x, y, w, h] of s.ch.walls || []) g.strokeRect(x, y, w, h);
     const fs = fricStatus(s.fric, s.L);
@@ -49,6 +59,23 @@ export function createRenderer(cv) {
       const rem = 1 - fs.ratio;
       g.fillStyle = 'rgba(0,0,0,0.45)'; g.fillRect(280, 7, 240, 6);
       g.fillStyle = fs.soon ? '#ffffff' : borderCol; g.fillRect(280, 7, 240 * rem, 6);
+    }
+    const hz = chamberHazards(s.L, s.ch, s.bergs);
+    if (hz.rush) {
+      g.save();
+      g.globalAlpha = calm ? 0.9 : 0.72 + 0.28 * Math.sin(c * 9);
+      g.fillStyle = 'rgba(130,22,12,0.82)'; g.fillRect(302, 18, 196, 22);
+      g.strokeStyle = '#ff7a5a'; g.lineWidth = 1.5; g.strokeRect(302, 18, 196, 22);
+      g.fillStyle = '#ffe5d8'; g.font = 'bold 11px system-ui,sans-serif'; g.textAlign = 'center';
+      g.fillText('▲ COLLAPSE · 2× CALVING ▲', 400, 33);
+      g.restore();
+    }
+    if (hz.bergs && hz.blockedRatio > 0) {
+      g.save();
+      g.fillStyle = 'rgba(0,0,0,0.5)'; g.fillRect(240, 483, 320, 7);
+      g.fillStyle = hz.blockedRatio >= 0.7 ? '#ff5247' : '#ff9860';
+      g.fillRect(240, 483, 320 * hz.blockedRatio, 7);
+      g.restore();
     }
     for (const b of s.bergs.list) {
       if (b.wt > 0) {
