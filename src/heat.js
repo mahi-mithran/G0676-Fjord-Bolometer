@@ -28,6 +28,17 @@ export function beamPolygon(r, walls = [], max = RANGE, halfAngle = 0.12, rays =
   }
   return pts;
 }
+/** Returns bolometer proximity reading {strength: 0..1, ang, dist} for nearest unrevealed real source. */
+export function heatSignal(h, r) {
+  let best = Infinity, ang = null;
+  for (const s of h) {
+    if (s.rev || s.decoy) continue;
+    const d = Math.hypot(s.x - r.x, s.y - r.y);
+    if (d < best) { best = d; ang = Math.atan2(s.y - r.y, s.x - r.x); }
+  }
+  if (ang === null) return { strength: 0, ang: null, dist: Infinity };
+  return { strength: Math.max(0.08, Math.min(1, 1 - best / 560)), ang, dist: best };
+}
 export function canSee(r, s, walls = []) {
   const d = Math.hypot(s.x - r.x, s.y - r.y);
   for (let t = 10; t < d; t += 10) if (inWall(r.x + (s.x - r.x) * t / d, r.y + (s.y - r.y) * t / d, walls)) return false;

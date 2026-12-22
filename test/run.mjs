@@ -1,7 +1,7 @@
 import { Game } from '../src/game.js';
 import { levels } from '../src/levels.js';
 import { newRig, updateRig, W, H, R } from '../src/rig.js';
-import { canSee, done, rayEnd, beamPolygon, chargePct, RANGE } from '../src/heat.js';
+import { canSee, done, rayEnd, beamPolygon, chargePct, heatSignal, RANGE } from '../src/heat.js';
 import { updateFric, newFric } from '../src/friction.js';
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 const mk = () => { let seed = 7; const rng = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -79,6 +79,11 @@ function solveChamber(g, log) {
   const bp = beamPolygon({ x: 100, y: 250, ang: 0 }, [[200, 200, 24, 100]], RANGE, 0.12, 9);
   ok(bp.length === 10 && bp.slice(1).every((p) => p.x <= 200), 'scan beam polygon clips to wall');
   ok(chargePct({ c: -0.2 }) === 0 && chargePct({ c: 0.456 }) === 46 && chargePct({ c: 1.5 }) === 100, 'chargePct clamps to 0..100');
+  const hMock = [{ x: 200, y: 250, decoy: false, rev: false }, { x: 120, y: 250, decoy: true, rev: false }];
+  const sigNear = heatSignal(hMock, { x: 150, y: 250 }), sigFar = heatSignal(hMock, { x: 600, y: 250 });
+  ok(sigNear.strength > sigFar.strength && Math.abs(sigNear.dist - 50) < 0.1, 'heatSignal ignores decoys and rises closer to real source');
+  hMock[0].rev = true;
+  ok(heatSignal(hMock, { x: 150, y: 250 }).strength === 0, 'heatSignal returns 0 when all real sources revealed');
 }
 { // pause / reset / menu
   const { g } = mk(); g.start(); g.li = 2; g.loadLevel(); g.bergs.t = 0.05; g.step(0.04, { ...idle, dx: 1 }); g.pause();

@@ -83,6 +83,20 @@ export function createRenderer(cv) {
     g.beginPath(); g.moveTo(aim.x - 9, aim.y); g.lineTo(aim.x - 4, aim.y); g.moveTo(aim.x + 4, aim.y); g.lineTo(aim.x + 9, aim.y);
     g.moveTo(aim.x, aim.y - 9); g.lineTo(aim.x, aim.y - 4); g.moveTo(aim.x, aim.y + 4); g.lineTo(aim.x, aim.y + 9); g.stroke();
     g.restore();
+    const sig = s.signal;
+    if (sig && sig.ang !== null) {
+      const span = 0.25 + sig.strength * 0.65, rad = 22 + (calm ? 0 : Math.sin(c * (4 + sig.strength * 8)) * 1.5);
+      g.save();
+      g.strokeStyle = sig.strength > 0.65 ? '#ff9d4a' : '#ffcf7a';
+      g.globalAlpha = 0.28 + sig.strength * 0.58;
+      g.lineWidth = 2 + sig.strength * 2;
+      g.beginPath(); g.arc(r.x, r.y, rad, sig.ang - span, sig.ang + span); g.stroke();
+      g.restore();
+    } else if (ok) {
+      const ga = Math.atan2(GATE.y - r.y, GATE.x - r.x);
+      g.save(); g.strokeStyle = '#7fff9f'; g.globalAlpha = calm ? 0.55 : 0.45 + 0.25 * Math.sin(c * 6); g.lineWidth = 2.5;
+      g.beginPath(); g.arc(r.x, r.y, 22, ga - 0.35, ga + 0.35); g.stroke(); g.restore();
+    }
     g.save(); g.translate(r.x, r.y); g.rotate(r.ang);
     g.fillStyle = '#dff3ff'; g.strokeStyle = T.glow; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 14, 0, 7); g.fill(); g.stroke();
     g.fillStyle = T.glow; g.fillRect(4, -3, 22, 6); g.restore();

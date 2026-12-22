@@ -1,6 +1,6 @@
 import { levels } from './levels.js';
 import { newRig, updateRig } from './rig.js';
-import { newHeat, scanStep, done, mapped, total } from './heat.js';
+import { newHeat, scanStep, done, mapped, total, heatSignal } from './heat.js';
 import { newFric, updateFric, toggleFric } from './friction.js';
 import { newBergs, updateBergs } from './icebergs.js';
 export const GATE = { x: 760, y: 250, r: 34 };
@@ -23,7 +23,7 @@ export class Game {
   }
   loadChamber() {
     this.ch = this.L.chambers[this.ci]; this.rig = newRig(60, 250); this.heat = newHeat(this.ch);
-    this.bergs.list = []; this.cool = 1; this.tgt = null;
+    this.bergs.list = []; this.cool = 1; this.tgt = null; this.signal = heatSignal(this.heat, this.rig);
   }
   pause() { if (this.scene === 'playing') this.show('paused'); else if (this.scene === 'paused') this.show('playing'); }
   over(reason) { this.reason = reason; this.burst(this.rig.x, this.rig.y, '#ff6a5a', 40); this.fx.shake = 14; this.show('over'); }
@@ -48,6 +48,7 @@ export class Game {
       this.cool = 1; if (L.fric === 'switch') { toggleFric(this.fric); this.text(this.fric.mode === 'zero' ? 'ZERO FRICTION' : 'HIGH FRICTION', x, y - 20, '#9fe'); this.burst(x, y, '#9fe', 18); }
     }
     const sc = scanStep(this.heat, r, dt, this.ch.walls || [], this.stats); this.tgt = sc.tgt;
+    this.signal = heatSignal(this.heat, r);
     for (const e of sc.ev) {
       if (e.type === 'reveal') { this.score += 100; this.text('+100 SOURCE', e.s.x, e.s.y - 20, '#ffb070'); this.burst(e.s.x, e.s.y, '#ff9a3a', 30); fx.shake = 5; if (done(this.heat)) this.text('EXIT UNLOCKED', 600, 250, '#7fff9f'); }
       else { this.text('DECOY', e.s.x, e.s.y - 20, '#8ab'); this.burst(e.s.x, e.s.y, '#6a8fb0', 10); }

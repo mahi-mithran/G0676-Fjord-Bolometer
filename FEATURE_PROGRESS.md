@@ -10,8 +10,8 @@ Test runner: `test/run.mjs` executed via headless Chrome ES module harness (Node
 | 02 | Smooth sensor rotation | `feat(02/25): improve sensor rotation` | Done | 40/40 PASS | Commit `f8a3165`. Shortest-arc `aimTo` interpolation and eased `angV` damping for Q/E rotation in `src/rig.js`; 2 rotation regression tests. |
 | 03 | Scan beam animation | `feat(03/25): add scan beam animation` | Done | 41/41 PASS | Commit `0685f42`. Added wall-clipped `beamPolygon` in `src/heat.js`, animated radial gradient beam cone and travelling sweep waves in `src/renderer.js` (reduced-motion safe); 1 regression test. |
 | 04 | Scan charge feedback | `feat(04/25): add scan charge feedback` | Done | 42/42 PASS | Commit `9e68dd0`. Added `chargePct` helper, pulsing thermal core, segmented charge ring, percentage readout, and decaying partial charge arcs in `src/renderer.js`; 1 regression test. |
-| 05 | Heat source reveal animation | `feat(05/25): improve heat source reveal` | Done | 44/44 PASS | Added `revT` bloom timer in `src/heat.js`, eased darkness cutout + glowing thermal core + distinct decoy ring in `src/renderer.js`; 2 regression tests. |
-| 06 | Heat detection indicator | `feat(06/25): add heat detection indicator` | Pending | — | — |
+| 05 | Heat source reveal animation | `feat(05/25): improve heat source reveal` | Done | 44/44 PASS | Commit `2e08dd4`. Added `revT` bloom timer in `src/heat.js`, eased darkness cutout + glowing thermal core + distinct decoy ring in `src/renderer.js`; 2 regression tests. |
+| 06 | Heat detection indicator | `feat(06/25): add heat detection indicator` | Done | 46/46 PASS | Added `heatSignal` in `src/heat.js`, wired `game.signal` in `src/game.js`, directional bolometer arc on rig (thermal for unrevealed real sources, emerald for unlocked exit); 2 regression tests. |
 | 07 | Scan completion effects | `feat(07/25): add scan completion effects` | Pending | — | — |
 | 08 | Sensor range indicator | `feat(08/25): add sensor range indicator` | Pending | — | — |
 | 09 | Rig movement feedback | `feat(09/25): improve rig movement feedback` | Pending | — | — |
