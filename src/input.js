@@ -5,7 +5,7 @@ export function createInput(canvas, root, on) {
   addEventListener('keydown', (e) => {
     if ((e.code === 'Space' || e.code.startsWith('Arrow')) && !(e.target instanceof HTMLButtonElement)) e.preventDefault();
     if (e.repeat) return; k.add(e.code);
-    if (e.code === 'Escape' || e.code === 'KeyP') on.pause(); if (e.code === 'KeyR') on.reset();
+    if (e.code === 'Escape' || e.code === 'KeyP') on.pause(); if (e.code === 'KeyR') on.reset(); if (e.code === 'KeyM' && on.mute) on.mute();
   });
   addEventListener('keyup', (e) => k.delete(e.code));
   addEventListener('blur', () => { k.clear(); s.touch.clear(); s.mouse = false; });

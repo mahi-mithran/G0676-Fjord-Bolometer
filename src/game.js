@@ -26,7 +26,9 @@ export class Game {
     this.bergs.list = []; this.cool = 1; this.tgt = null; this.fx.wake = []; this.signal = heatSignal(this.heat, this.rig);
   }
   pause() { if (this.scene === 'playing') this.show('paused'); else if (this.scene === 'paused') this.show('playing'); }
+  sound(name, mag = 1) { this.view.sfx?.(name, mag); }
   over(reason) {
+    this.sound('over');
     this.reason = reason;
     const tip = reason === 'Hull destroyed'
       ? 'Watch the red drop lanes and clear them before the calving timer closes.'
@@ -60,9 +62,10 @@ export class Game {
     if (this.scene !== 'playing') return;
     const L = this.L, r = this.rig;
     this.time -= dt; if (this.time <= 0) { this.time = 0; return this.over('Time ran out'); }
-    if (updateFric(this.fric, L, dt)) { this.text(this.fric.mode === 'zero' ? 'ZERO FRICTION' : 'HIGH FRICTION', 400, 60, '#9fe'); fx.shake = 4; }
+    if (updateFric(this.fric, L, dt)) { this.sound('fric'); this.text(this.fric.mode === 'zero' ? 'ZERO FRICTION' : 'HIGH FRICTION', 400, 60, '#9fe'); fx.shake = 4; }
     const bump = updateRig(r, a, this.fric.mode, dt, this.ch.walls);
     if (bump && bump.speed > 75) {
+      this.sound('bump', Math.min(1, bump.speed / 300));
       r.hitT = Math.max(r.hitT || 0, Math.min(0.26, bump.speed / 1200));
       fx.shake = Math.max(fx.shake, Math.min(6, bump.speed / 65));
       this.burst(bump.x, bump.y, '#d6f2ff', Math.min(10, Math.round(bump.speed / 45)), 110);
@@ -73,19 +76,19 @@ export class Game {
     if (r.thrust && this.rng() < 0.6) { const ba = r.thrustAng + Math.PI; this.burst(r.x + Math.cos(ba) * 14, r.y + Math.sin(ba) * 14, '#9fdcff', 1, 50); }
     this.cool -= dt;
     for (const [x, y] of this.ch.switches || []) if (this.cool <= 0 && Math.hypot(r.x - x, r.y - y) < 26) {
-      this.cool = 1; if (L.fric === 'switch') { toggleFric(this.fric); this.text(this.fric.mode === 'zero' ? 'ZERO FRICTION' : 'HIGH FRICTION', x, y - 20, '#9fe'); this.burst(x, y, '#9fe', 18); }
+      this.cool = 1; if (L.fric === 'switch') { toggleFric(this.fric); this.sound('fric'); this.text(this.fric.mode === 'zero' ? 'ZERO FRICTION' : 'HIGH FRICTION', x, y - 20, '#9fe'); this.burst(x, y, '#9fe', 18); }
     }
     const sc = scanStep(this.heat, r, dt, this.ch.walls || [], this.stats); this.tgt = sc.tgt;
     this.signal = heatSignal(this.heat, r);
     for (const e of sc.ev) {
-      if (e.type === 'reveal') { this.score += 100; this.text('+100 SOURCE', e.s.x, e.s.y - 20, '#ffb070'); this.burst(e.s.x, e.s.y, '#ff9a3a', 30); this.ring(e.s.x, e.s.y, '#ffcf70', 110, 0.7, 3.5); this.ring(e.s.x, e.s.y, '#ff8a3a', 70, 0.45, 2); fx.shake = 5; if (done(this.heat)) { this.text('EXIT UNLOCKED', 600, 250, '#7fff9f'); this.ring(GATE.x, GATE.y, '#7fff9f', 130, 0.9, 4); } }
-      else { this.text('DECOY', e.s.x, e.s.y - 20, '#8ab'); this.burst(e.s.x, e.s.y, '#6a8fb0', 10); this.ring(e.s.x, e.s.y, '#7b9ab8', 65, 0.5, 2); }
+      if (e.type === 'reveal') { this.score += 100; this.sound('reveal'); this.text('+100 SOURCE', e.s.x, e.s.y - 20, '#ffb070'); this.burst(e.s.x, e.s.y, '#ff9a3a', 30); this.ring(e.s.x, e.s.y, '#ffcf70', 110, 0.7, 3.5); this.ring(e.s.x, e.s.y, '#ff8a3a', 70, 0.45, 2); fx.shake = 5; if (done(this.heat)) { this.sound('unlock'); this.text('EXIT UNLOCKED', 600, 250, '#7fff9f'); this.ring(GATE.x, GATE.y, '#7fff9f', 130, 0.9, 4); } }
+      else { this.sound('decoy'); this.text('DECOY', e.s.x, e.s.y - 20, '#8ab'); this.burst(e.s.x, e.s.y, '#6a8fb0', 10); this.ring(e.s.x, e.s.y, '#7b9ab8', 65, 0.5, 2); }
     }
     for (const e of updateBergs(this.bergs, L, r, dt, !!this.ch.rush, this.rng)) {
-      if (e.type === 'warn') this.text('CALVING!', 400, 100, '#ff8a6a');
-      if (e.type === 'drop') { this.burst(e.x, e.y, '#dff6ff', 14, 130); fx.shake = Math.max(fx.shake, 4); }
-      if (e.type === 'hit') { this.hull -= 20; r.hitT = 0.45; fx.shake = 12; this.burst(e.x, e.y, '#fff', 24); this.ring(r.x, r.y, '#ff6a5a', 72, 0.45, 3); this.text('-20 HULL', r.x, r.y - 20, '#f66'); }
-      if (e.type === 'block') { this.text(`ROUTE BLOCKED ${this.bergs.blocked}/${L.bergs.limit}`, 400, 440, '#f88'); this.burst(e.x ?? 400, e.y ?? 486, '#a8dcff', 16, 120); this.ring(e.x ?? 400, e.y ?? 486, '#8ac6f2', 52, 0.55, 2.5); }
+      if (e.type === 'warn') { this.sound('warn'); this.text('CALVING!', 400, 100, '#ff8a6a'); }
+      if (e.type === 'drop') { this.sound('drop'); this.burst(e.x, e.y, '#dff6ff', 14, 130); fx.shake = Math.max(fx.shake, 4); }
+      if (e.type === 'hit') { this.hull -= 20; this.sound('hit'); r.hitT = 0.45; fx.shake = 12; this.burst(e.x, e.y, '#fff', 24); this.ring(r.x, r.y, '#ff6a5a', 72, 0.45, 3); this.text('-20 HULL', r.x, r.y - 20, '#f66'); }
+      if (e.type === 'block') { this.sound('block'); this.text(`ROUTE BLOCKED ${this.bergs.blocked}/${L.bergs.limit}`, 400, 440, '#f88'); this.burst(e.x ?? 400, e.y ?? 486, '#a8dcff', 16, 120); this.ring(e.x ?? 400, e.y ?? 486, '#8ac6f2', 52, 0.55, 2.5); }
     }
     if (L.bergs && this.bergs.blocked >= L.bergs.limit) return this.over('Route blocked');
     if (this.hull <= 0) { this.hull = 0; return this.over('Hull destroyed'); }
@@ -101,7 +104,7 @@ export class Game {
     this.doneInfo = { speed: sp, accBonus: ac, accPct: Math.round(acc * 100), hullBonus: hl, totalBonus: sp + ac + hl, timeLeft: Math.ceil(this.time), hull: Math.round(this.hull) };
     this.summary = `Speed +${sp} · Accuracy +${ac} (${this.doneInfo.accPct}%) · Hull +${hl}`;
     for (let i = 0; i < 3; i++) this.burst(200 + i * 200, 180 + (i % 2) * 80, ['#7fff9f', '#ffd34a', '#7fb0ff'][i], 18, 210);
-    this.auto = 4; this.autoMax = 4; this.show(this.li === levels.length - 1 ? 'win' : 'levelDone');
+    this.auto = 4; this.autoMax = 4; this.sound(this.li === levels.length - 1 ? 'win' : 'levelDone'); this.show(this.li === levels.length - 1 ? 'win' : 'levelDone');
   }
   next() { if (this.scene !== 'levelDone') return; this.li++; this.loadLevel(); }
   /** Single rAF loop for the page lifetime. */

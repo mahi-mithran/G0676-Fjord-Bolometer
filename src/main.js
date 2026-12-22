@@ -3,9 +3,12 @@ import { levels } from './levels.js';
 import { createInput } from './input.js';
 import { createRenderer } from './renderer.js';
 import { fricStatus } from './friction.js';
+import { createAudio } from './audio.js';
+const audio = createAudio();
 const $ = (id) => document.getElementById(id);
 const cv = $('cv'), body = document.body;
 const view = {
+  sfx(name, mag) { audio.play(name, mag); },
   show(scene, g) {
     body.dataset.scene = scene; if (g.L) body.dataset.level = g.li + 1;
     if (scene === 'over') {
@@ -42,8 +45,12 @@ const view = {
     $('blk').textContent = g.L.bergs ? `${g.bergs.blocked}/${g.L.bergs.limit}` : '–';
   },
 };
-const game = new Game(view, createInput(cv, document, { pause: () => game.pause(), reset: () => game.resetLevel() }));
+const syncMute = () => { const b = $('mbtn'); b.textContent = audio.muted ? 'Muted' : 'Sound'; b.setAttribute('aria-pressed', String(audio.muted)); };
+const toggleMute = () => { audio.toggle(); syncMute(); };
+const game = new Game(view, createInput(cv, document, { pause: () => game.pause(), reset: () => game.resetLevel(), mute: toggleMute }));
+syncMute();
 const on = (id, fn) => $(id).addEventListener('click', fn);
+on('mbtn', toggleMute);
 on('start', () => game.start()); on('again', () => game.restart()); on('again2', () => game.restart());
 on('cont', () => game.next()); on('resume', () => game.pause()); on('pbtn', () => game.pause());
 on('rbtn', () => game.restart()); on('lbtn', () => game.resetLevel()); on('retry', () => game.resetLevel());

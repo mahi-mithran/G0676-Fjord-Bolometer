@@ -25,8 +25,8 @@ Test runner: `test/run.mjs` executed via headless Chrome ES module harness (Node
 | 17 | Level completion effects | `feat(17/25): improve level completion effects` | Done | 60/60 PASS | Commit `e91a1fa`. Added `doneInfo` bonus chips, auto-advance bar, rotating exit portal ring, locked gate seal, and celebratory bursts; 1 regression test. |
 | 18 | Failure and retry feedback | `feat(18/25): improve failure and retry feedback` | Done | 61/61 PASS | Commit `c2d8460`. Added `failInfo` stats and cause-specific retry tips in `src/game.js`, `#overGrid`/`#overTip` UI, and crimson failure vignette in `src/renderer.js`; 1 regression test. |
 | 19 | Tutorial improvements | `feat(19/25): improve tutorial guidance` | Done | 62/62 PASS | Commit `cbe98fc`. Added `getHint` contextual tutorial helper in `src/game.js` and non-blocking hint pill in `src/renderer.js` covering Level 1 progression and new mechanics on Levels 2–6; 1 regression test. |
-| 20 | Pause and controls overlay | `feat(20/25): add pause and controls overlay` | Done | 63/63 PASS | Upgraded `#paused` with mission status, 6-card controls & legend grid, Reset/Restart actions, and `P` shortcut; 1 regression test. |
-| 21 | Sound effects and mute control | `feat(21/25): add sound effects and mute control` | Pending | — | — |
+| 20 | Pause and controls overlay | `feat(20/25): add pause and controls overlay` | Done | 63/63 PASS | Commit `ea7d4e7`. Upgraded `#paused` with mission status, 6-card controls & legend grid, Reset/Restart actions, and `P` shortcut; 1 regression test. |
+| 21 | Sound effects and mute control | `feat(21/25): add sound effects and mute control` | Done | 64/64 PASS | Added zero-dependency Web Audio synth `src/audio.js`, persistent mute toggle (`#mbtn` + `M` key), and Game `sfx` event hooks; 1 regression test. |
 | 22 | Ambient fjord atmosphere | `feat(22/25): add ambient fjord atmosphere` | Pending | — | — |
 | 23 | High scores and statistics | `feat(23/25): add persistent scores and statistics` | Pending | — | — |
 | 24 | Mobile and keyboard accessibility | `feat(24/25): improve mobile and keyboard accessibility` | Pending | — | — |

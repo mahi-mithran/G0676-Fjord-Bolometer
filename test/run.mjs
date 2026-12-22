@@ -4,6 +4,7 @@ import { newRig, updateRig, W, H, R } from '../src/rig.js';
 import { canSee, done, rayEnd, beamPolygon, chargePct, heatSignal, RANGE, RANGE_TICKS } from '../src/heat.js';
 import { updateFric, newFric, fricStatus, driftIntensity } from '../src/friction.js';
 import { warnProgress, updateBergs, chamberHazards } from '../src/icebergs.js';
+import { createAudio } from '../src/audio.js';
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 const mk = () => { let seed = 7; const rng = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const v = { scenes: [], show(s) { this.scenes.push(s); }, hud() {} }; const inp = { read: () => ({ dx: 0, dy: 0, rot: 0, scan: false, aimTo: null }) };
@@ -125,5 +126,12 @@ function solveChamber(g, log) {
   g.pause(); ok(g.scene === 'playing', 'resume'); g.score = 500; g.rig.x = 300; g.resetLevel(); ok(g.rig.x === 60 && g.li === 2 && g.hull === 100 && g.bergs.list.length === 0, 'reset level');
   g.pause(); g.rig.x = 240; g.resetLevel(); ok(g.scene === 'playing' && g.rig.x === 60, 'reset level from paused resumes cleanly');
   g.menu(); ok(g.scene === 'menu' && g.L === null, 'return to menu');
+  const au = createAudio(); au.setMuted(true); const m1 = au.muted; au.toggle(); const m2 = au.muted;
+  const sfxLog = []; const sv = { show() {}, hud() {}, sfx(n) { sfxLog.push(n); } };
+  const sg = new Game(sv, { read: () => idle }, () => 0.5); sg.start();
+  const s0 = sg.heat[0]; sg.rig.x = s0.x - 100; sg.rig.y = s0.y; sg.rig.ang = 0;
+  for (let i = 0; i < 60; i++) sg.step(1 / 60, { ...idle, scan: true });
+  sg.over('Time ran out');
+  ok(m1 === true && m2 === false && sfxLog.includes('reveal') && sfxLog.includes('over'), 'audio mute toggles safely and game emits sfx events');
 }
 console.log(fails ? `${fails} FAILED` : 'ALL PASSED'); process.exit(fails ? 1 : 0);
