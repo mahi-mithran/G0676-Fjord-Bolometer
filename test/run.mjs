@@ -58,7 +58,9 @@ function solveChamber(g, log) {
   const fsSw = fricStatus({ mode: 'zero', t: 0 }, { fric: 'switch' });
   ok(fsAlt.kind === 'alt' && fsAlt.soon && Math.abs(fsAlt.remaining - 1.5) < 0.01 && fsSw.kind === 'switch' && !fsSw.soon, 'fricStatus reports alt countdown, imminent warning, and switch kind');
   ok(driftIntensity({ vx: 200, vy: 0 }, 'high') === 0 && driftIntensity({ vx: 280, vy: 0 }, 'zero') === 1 && driftIntensity({ vx: 150, vy: 0 }, 'zero') > 0, 'driftIntensity scales in zero friction and is 0 in high');
-  const w = newRig(100, 250); w.vx = 400; for (let i = 0; i < 30; i++) updateRig(w, idle, 'zero', 1 / 60, [[200, 200, 24, 100]]); ok(w.x < 200, 'rig cannot pass through wall');
+  const w = newRig(100, 250); w.vx = 400; let bump = null; for (let i = 0; i < 30; i++) bump = updateRig(w, idle, 'zero', 1 / 60, [[200, 200, 24, 100]]) || bump;
+  ok(w.x < 200 && bump && bump.nx < -0.5 && bump.speed > 200, 'rig cannot pass through wall and reports collision metadata');
+  ok(updateRig(newRig(400, 250), idle, 'high', 1 / 60) === null, 'no collision returns null');
   const sr = newRig(400, 250); sr.ang = 3.0;
   updateRig(sr, { ...idle, aimTo: { x: 300, y: 236 } }, 'high', 1 / 60);
   ok(sr.ang > 3.0 || sr.ang < -2.9, 'sensor aim rotates via shortest arc across PI seam');

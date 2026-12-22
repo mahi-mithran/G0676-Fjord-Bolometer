@@ -157,7 +157,9 @@ export function createRenderer(cv) {
       g.restore();
     }
     g.save(); g.translate(r.x, r.y); g.rotate(r.ang);
-    g.fillStyle = '#dff3ff'; g.strokeStyle = T.glow; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 14, 0, 7); g.fill(); g.stroke();
+    const hf = r.hitT || 0;
+    g.fillStyle = hf > 0.25 ? '#ffd4cc' : '#dff3ff'; g.strokeStyle = hf > 0.25 ? '#ff6a5a' : hf > 0 ? '#ffffff' : T.glow; g.lineWidth = hf > 0 ? 3 : 2;
+    g.beginPath(); g.arc(0, 0, 14, 0, 7); g.fill(); g.stroke();
     g.fillStyle = T.glow; g.fillRect(4, -3, 22, 6); g.restore();
     for (const q of s.heat) if (!q.rev && q.c > 0.01 && q !== s.tgt) {
       g.save(); g.strokeStyle = 'rgba(255,176,112,0.45)'; g.lineWidth = 2.5;

@@ -44,7 +44,13 @@ export class Game {
     const L = this.L, r = this.rig;
     this.time -= dt; if (this.time <= 0) { this.time = 0; return this.over('Time ran out'); }
     if (updateFric(this.fric, L, dt)) { this.text(this.fric.mode === 'zero' ? 'ZERO FRICTION' : 'HIGH FRICTION', 400, 60, '#9fe'); fx.shake = 4; }
-    if (updateRig(r, a, this.fric.mode, dt, this.ch.walls) && Math.hypot(r.vx, r.vy) > 150) this.burst(r.x, r.y, '#cfe8f3', 5, 80);
+    const bump = updateRig(r, a, this.fric.mode, dt, this.ch.walls);
+    if (bump && bump.speed > 75) {
+      r.hitT = Math.max(r.hitT || 0, Math.min(0.26, bump.speed / 1200));
+      fx.shake = Math.max(fx.shake, Math.min(6, bump.speed / 65));
+      this.burst(bump.x, bump.y, '#d6f2ff', Math.min(10, Math.round(bump.speed / 45)), 110);
+      this.ring(bump.x, bump.y, '#bfeaff', 28 + Math.min(26, bump.speed / 14), 0.32, 2);
+    }
     const spd = Math.hypot(r.vx, r.vy);
     if (spd > 28) { fx.wake.push({ x: r.x, y: r.y, l: 0.55, maxL: 0.55, r: 6 + Math.min(8, spd / 45) }); if (fx.wake.length > 36) fx.wake.shift(); }
     if (r.thrust && this.rng() < 0.6) { const ba = r.thrustAng + Math.PI; this.burst(r.x + Math.cos(ba) * 14, r.y + Math.sin(ba) * 14, '#9fdcff', 1, 50); }
@@ -60,7 +66,7 @@ export class Game {
     }
     for (const e of updateBergs(this.bergs, L, r, dt, !!this.ch.rush, this.rng)) {
       if (e.type === 'warn') this.text('CALVING!', 400, 100, '#ff8a6a');
-      if (e.type === 'hit') { this.hull -= 20; fx.shake = 12; this.burst(e.x, e.y, '#fff', 24); this.text('-20 HULL', r.x, r.y - 20, '#f66'); }
+      if (e.type === 'hit') { this.hull -= 20; r.hitT = 0.45; fx.shake = 12; this.burst(e.x, e.y, '#fff', 24); this.ring(r.x, r.y, '#ff6a5a', 72, 0.45, 3); this.text('-20 HULL', r.x, r.y - 20, '#f66'); }
       if (e.type === 'block') this.text(`ROUTE BLOCKED ${this.bergs.blocked}/${L.bergs.limit}`, 400, 440, '#f88');
     }
     if (L.bergs && this.bergs.blocked >= L.bergs.limit) return this.over('Route blocked');

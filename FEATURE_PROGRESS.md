@@ -16,8 +16,8 @@ Test runner: `test/run.mjs` executed via headless Chrome ES module harness (Node
 | 08 | Sensor range indicator | `feat(08/25): add sensor range indicator` | Done | 49/49 PASS | Commit `ddfcce5`. Added `RANGE_TICKS` in `src/heat.js` and dashed range arc/ring with perpendicular distance ticks in `src/renderer.js`; 1 regression test. |
 | 09 | Rig movement feedback | `feat(09/25): improve rig movement feedback` | Done | 52/52 PASS | Commit `0d9fb8b`. Added `thrustAng` in `src/rig.js`, `fx.wake` trail in `src/game.js`, directional thruster plume and velocity tick in `src/renderer.js`; 3 regression tests. |
 | 10 | Friction state indicator | `feat(10/25): add friction state indicator` | Done | 53/53 PASS | Commit `4ffc517`. Added `fricStatus` helper in `src/friction.js`, top countdown bar and imminent-flip border pulse in `src/renderer.js`, and HUD countdown/switch readout in `src/main.js`; 1 regression test. |
-| 11 | Zero-friction drift feedback | `feat(11/25): improve zero friction drift feedback` | Done | 54/54 PASS | Added `driftIntensity` in `src/friction.js`, icy velocity streaks and frost halo on rig during zero-friction drift in `src/renderer.js`; 1 regression test. |
-| 12 | Collision feedback | `feat(12/25): add collision feedback` | Pending | — | — |
+| 11 | Zero-friction drift feedback | `feat(11/25): improve zero friction drift feedback` | Done | 54/54 PASS | Commit `ff590a2`. Added `driftIntensity` in `src/friction.js`, icy velocity streaks and frost halo on rig during zero-friction drift in `src/renderer.js`; 1 regression test. |
+| 12 | Collision feedback | `feat(12/25): add collision feedback` | Done | 55/55 PASS | `updateRig` returns collision metadata `{x,y,nx,ny,speed}` and decays `hitT`; contact ripples, spark bursts, shake, and hull flash on impact; 2 regression tests (replacing 1). |
 | 13 | Iceberg warning system | `feat(13/25): add iceberg warning system` | Pending | — | — |
 | 14 | Iceberg movement and calving effects | `feat(14/25): improve iceberg movement and calving effects` | Pending | — | — |
 | 15 | Chamber hazard indicators | `feat(15/25): add chamber hazard indicators` | Pending | — | — |
