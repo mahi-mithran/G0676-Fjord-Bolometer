@@ -8,18 +8,18 @@ export class Game {
   /** view: {show(scene, game), hud(game)}; input: {read()}; rng: () => [0,1) */
   constructor(view, input, rng = Math.random) {
     Object.assign(this, { view, input, rng, scene: 'menu', raf: 0, last: 0, li: 0, ci: 0, score: 0, base: 0, clock: 0, reason: '', auto: 0, summary: '' });
-    this.fx = { p: [], txt: [], shake: 0 }; this.L = null; this.ch = null; this.cool = 0;
+    this.fx = { p: [], txt: [], rings: [], shake: 0 }; this.L = null; this.ch = null; this.cool = 0;
     this.show('menu');
   }
   show(s) { this.scene = s; this.view.show(s, this); }
   start() { this.score = 0; this.li = 0; this.loadLevel(); }
   restart() { this.start(); }
   resetLevel() { if (!this.L) return; this.score = this.base; this.loadLevel(); }
-  menu() { this.L = null; this.fx = { p: [], txt: [], shake: 0 }; this.show('menu'); }
+  menu() { this.L = null; this.fx = { p: [], txt: [], rings: [], shake: 0 }; this.show('menu'); }
   loadLevel() {
     this.L = levels[this.li]; this.base = this.score; this.hull = 100; this.time = this.L.time;
     this.fric = newFric(this.L); this.bergs = newBergs(this.L); this.stats = { hit: 0, miss: 0 }; this.ci = 0;
-    this.fx = { p: [], txt: [], shake: 0 }; this.loadChamber(); this.show('playing'); this.view.hud(this);
+    this.fx = { p: [], txt: [], rings: [], shake: 0 }; this.loadChamber(); this.show('playing'); this.view.hud(this);
   }
   loadChamber() {
     this.ch = this.L.chambers[this.ci]; this.rig = newRig(60, 250); this.heat = newHeat(this.ch);
@@ -28,6 +28,7 @@ export class Game {
   pause() { if (this.scene === 'playing') this.show('paused'); else if (this.scene === 'paused') this.show('playing'); }
   over(reason) { this.reason = reason; this.burst(this.rig.x, this.rig.y, '#ff6a5a', 40); this.fx.shake = 14; this.show('over'); }
   text(t, x, y, c = '#fff') { this.fx.txt.push({ t, x, y, c, l: 1.4 }); }
+  ring(x, y, c, maxR = 85, life = 0.65, lw = 3) { this.fx.rings.push({ x, y, c, maxR, l: life, maxL: life, lw }); }
   burst(x, y, c, n = 16, sp = 160) {
     for (let i = 0; i < n; i++) { const a = this.rng() * 6.283, v = sp * (0.3 + this.rng()); this.fx.p.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 0.6 + this.rng() * 0.5, c }); }
   }
@@ -35,6 +36,7 @@ export class Game {
     dt = Math.min(dt, 0.05); this.clock += dt; const fx = this.fx;
     fx.p = fx.p.filter((p) => { p.x += p.vx * dt; p.y += p.vy * dt; return (p.l -= dt) > 0; });
     fx.txt = fx.txt.filter((t) => { t.y -= 24 * dt; return (t.l -= dt) > 0; }); fx.shake = Math.max(0, fx.shake - dt * 30);
+    fx.rings = fx.rings.filter((q) => (q.l -= dt) > 0);
     if (this.scene === 'levelDone') { this.auto -= dt; if (this.auto <= 0) this.next(); return; }
     if (this.scene === 'win' && this.rng() < 0.4) this.burst(100 + this.rng() * 600, 80 + this.rng() * 300, ['#ffd34a', '#7fb0ff', '#3dffa0', '#ff7a5a'][(this.rng() * 4) | 0], 14, 200);
     if (this.scene !== 'playing') return;
@@ -50,8 +52,8 @@ export class Game {
     const sc = scanStep(this.heat, r, dt, this.ch.walls || [], this.stats); this.tgt = sc.tgt;
     this.signal = heatSignal(this.heat, r);
     for (const e of sc.ev) {
-      if (e.type === 'reveal') { this.score += 100; this.text('+100 SOURCE', e.s.x, e.s.y - 20, '#ffb070'); this.burst(e.s.x, e.s.y, '#ff9a3a', 30); fx.shake = 5; if (done(this.heat)) this.text('EXIT UNLOCKED', 600, 250, '#7fff9f'); }
-      else { this.text('DECOY', e.s.x, e.s.y - 20, '#8ab'); this.burst(e.s.x, e.s.y, '#6a8fb0', 10); }
+      if (e.type === 'reveal') { this.score += 100; this.text('+100 SOURCE', e.s.x, e.s.y - 20, '#ffb070'); this.burst(e.s.x, e.s.y, '#ff9a3a', 30); this.ring(e.s.x, e.s.y, '#ffcf70', 110, 0.7, 3.5); this.ring(e.s.x, e.s.y, '#ff8a3a', 70, 0.45, 2); fx.shake = 5; if (done(this.heat)) { this.text('EXIT UNLOCKED', 600, 250, '#7fff9f'); this.ring(GATE.x, GATE.y, '#7fff9f', 130, 0.9, 4); } }
+      else { this.text('DECOY', e.s.x, e.s.y - 20, '#8ab'); this.burst(e.s.x, e.s.y, '#6a8fb0', 10); this.ring(e.s.x, e.s.y, '#7b9ab8', 65, 0.5, 2); }
     }
     for (const e of updateBergs(this.bergs, L, r, dt, !!this.ch.rush, this.rng)) {
       if (e.type === 'warn') this.text('CALVING!', 400, 100, '#ff8a6a');

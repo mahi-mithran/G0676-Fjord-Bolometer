@@ -117,6 +117,11 @@ export function createRenderer(cv) {
       g.fillText(`${Math.round(p * 100)}%`, s.tgt.x, s.tgt.y + 38);
       g.restore();
     }
+    for (const q of s.fx.rings || []) {
+      const k = 1 - Math.max(0, q.l / q.maxL), rad = 10 + (q.maxR - 10) * (1 - Math.pow(1 - k, 2));
+      g.save(); g.globalAlpha = Math.max(0, (1 - k) * 0.85); g.strokeStyle = q.c; g.lineWidth = q.lw * (1 - k * 0.5);
+      g.beginPath(); g.arc(q.x, q.y, rad, 0, 7); g.stroke(); g.restore();
+    }
     for (const p of s.fx.p) { g.globalAlpha = Math.min(1, p.l * 2); g.fillStyle = p.c; g.fillRect(p.x - 2, p.y - 2, 4, 4); } g.globalAlpha = 1;
     g.font = 'bold 16px system-ui,sans-serif'; g.textAlign = 'center';
     for (const t of s.fx.txt) { g.globalAlpha = Math.min(1, t.l); g.fillStyle = t.c; g.fillText(t.t, t.x, t.y); } g.globalAlpha = 1; g.restore();
