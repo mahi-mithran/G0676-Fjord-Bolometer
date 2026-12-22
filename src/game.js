@@ -92,3 +92,21 @@ export class Game {
   }
 }
 export { mapped, total };
+/** Computes compact level and chamber progress metrics for the HUD. */
+export function levelProgress(g) {
+  if (!g.L) return { level: 0, totalLevels: levels.length, name: '', diff: '', chamber: 0, chambers: 0, mapped: 0, total: 0, ratio: 0, timeLow: false };
+  const m = mapped(g.heat), t = total(g.heat), n = g.L.chambers.length;
+  const chFrac = t ? m / t : 0;
+  return {
+    level: g.li + 1,
+    totalLevels: levels.length,
+    name: g.L.name,
+    diff: g.L.diff,
+    chamber: g.ci + 1,
+    chambers: n,
+    mapped: m,
+    total: t,
+    ratio: Math.min(1, (g.ci + chFrac) / Math.max(1, n)),
+    timeLow: g.time <= 15,
+  };
+}

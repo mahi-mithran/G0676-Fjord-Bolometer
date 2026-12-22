@@ -1,4 +1,4 @@
-import { Game, mapped, total } from './game.js';
+import { Game, mapped, total, levelProgress } from './game.js';
 import { levels } from './levels.js';
 import { createInput } from './input.js';
 import { createRenderer } from './renderer.js';
@@ -14,8 +14,14 @@ const view = {
     const f = document.querySelector(`#${scene} button`); if (f) f.focus(); else if (scene === 'playing') cv.focus();
   },
   hud(g) {
-    $('lvl').textContent = `${g.li + 1} / ${levels.length}`; $('score').textContent = g.score; $('time').textContent = Math.ceil(g.time);
-    $('hull').value = g.hull; $('src').textContent = `${mapped(g.heat)} / ${total(g.heat)} sources`; $('ch').textContent = `${g.ci + 1}/${g.L.chambers.length}`;
+    const lp = levelProgress(g);
+    $('lvl').textContent = `${lp.level} / ${levels.length}`; $('score').textContent = g.score; $('time').textContent = Math.ceil(g.time);
+    $('time').className = lp.timeLow ? 'low' : '';
+    $('hull').value = g.hull; $('src').textContent = `${lp.mapped} / ${lp.total} sources`; $('ch').textContent = `${lp.chamber}/${lp.chambers}`;
+    $('lvlName').textContent = `${lp.name} · ${lp.diff}`;
+    $('chPips').innerHTML = Array.from({ length: lp.chambers }, (_, i) => `<span class="pip${i < g.ci ? ' done' : i === g.ci ? ' cur' : ''}"></span>`).join('');
+    $('srcPips').innerHTML = Array.from({ length: lp.total }, (_, i) => `<span class="pip src${i < lp.mapped ? ' done' : ''}"></span>`).join('');
+    $('lvlProg').style.width = `${Math.round(lp.ratio * 100)}%`;
     const fs = fricStatus(g.fric, g.L);
     $('fr').textContent = fs.kind === 'alt' ? `${fs.label} ${Math.ceil(fs.remaining)}s` : fs.kind === 'switch' ? `${fs.label} SW` : fs.label;
     $('fr').className = fs.mode === 'zero' ? 'zero' : 'high';

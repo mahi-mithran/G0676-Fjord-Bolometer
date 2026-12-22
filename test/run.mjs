@@ -1,4 +1,4 @@
-import { Game } from '../src/game.js';
+import { Game, levelProgress } from '../src/game.js';
 import { levels } from '../src/levels.js';
 import { newRig, updateRig, W, H, R } from '../src/rig.js';
 import { canSee, done, rayEnd, beamPolygon, chargePct, heatSignal, RANGE, RANGE_TICKS } from '../src/heat.js';
@@ -36,6 +36,9 @@ function solveChamber(g, log) {
     if (li < 5) { ok(g.scene === 'levelDone', `level ${li + 1} -> levelDone`); g.step(0.05, idle); g.next(); }
   }
   ok(g.scene === 'win', 'victory screen reached after level 6'); ok(g.score > 0, 'score ' + g.score);
+  const { g: pg } = mk(); pg.start(); pg.li = 1; pg.loadLevel();
+  const p0 = levelProgress(pg); pg.heat.find((s) => !s.decoy).rev = true; const p1 = levelProgress(pg); pg.time = 10; const p2 = levelProgress(pg);
+  ok(p0.ratio === 0 && p1.ratio > p0.ratio && p1.ratio < 0.5 && p2.timeLow, 'levelProgress tracks chamber/source ratio and low-time flag');
   // restart
   g.restart(); ok(g.li === 0 && g.score === 0 && g.hull === 100 && g.scene === 'playing' && g.fx.p.length === 0, 'restart resets everything');
 }

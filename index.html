@@ -8,6 +8,12 @@
 <div>FRICTION <b id="fr" class="high">HIGH</b></div><div>BLOCKED <b id="blk">–</b></div>
 <div class="btns"><button id="pbtn">Pause</button><button id="lbtn">Reset Level</button><button id="rbtn">Restart</button></div>
 </header>
+<div id="prog" aria-label="Level progress">
+  <span id="lvlName">Midnight Inlet</span>
+  <span class="pips" id="chPips" aria-label="Chambers"></span>
+  <span class="pips" id="srcPips" aria-label="Sources"></span>
+  <div class="bar"><i id="lvlProg"></i></div>
+</div>
 <main><canvas id="cv" width="800" height="500" tabindex="0" aria-label="Game field"></canvas>
 <div id="touch"><div class="pad"><button data-act="up">▲</button><button data-act="left">◀</button><button data-act="down">▼</button><button data-act="right">▶</button></div><button data-act="scan" class="scan">SCAN</button></div>
 <section class="panel" id="menu"><h1>Fjord Bolometer</h1><p class="sub">Map the hidden heat before the glacier seals the channel.</p>
