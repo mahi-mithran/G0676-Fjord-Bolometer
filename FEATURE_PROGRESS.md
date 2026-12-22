@@ -1,0 +1,33 @@
+# Fjord Bolometer — Feature Progress
+
+Baseline commit: `49441c0` (`Add Fjord Bolometer game`)  
+Branch: `main`  
+Test runner: `test/run.mjs` executed via headless Chrome ES module harness (Node.js not installed in environment).
+
+| # | Feature | Commit Message | Status | Tests | Notes |
+|---|---|---|---|---|---|
+| 01 | Sensor aim indicator | `feat(01/25): add sensor aim indicator` | Done | 38/38 PASS | Added `rayEnd` raycast helper in `src/heat.js`, dashed aim sightline and crosshair reticle in `src/renderer.js`, and 3 raycast tests in `test/run.mjs`. |
+| 02 | Smooth sensor rotation | `feat(02/25): improve sensor rotation` | Pending | — | — |
+| 03 | Scan beam animation | `feat(03/25): add scan beam animation` | Pending | — | — |
+| 04 | Scan charge feedback | `feat(04/25): add scan charge feedback` | Pending | — | — |
+| 05 | Heat source reveal animation | `feat(05/25): improve heat source reveal` | Pending | — | — |
+| 06 | Heat detection indicator | `feat(06/25): add heat detection indicator` | Pending | — | — |
+| 07 | Scan completion effects | `feat(07/25): add scan completion effects` | Pending | — | — |
+| 08 | Sensor range indicator | `feat(08/25): add sensor range indicator` | Pending | — | — |
+| 09 | Rig movement feedback | `feat(09/25): improve rig movement feedback` | Pending | — | — |
+| 10 | Friction state indicator | `feat(10/25): add friction state indicator` | Pending | — | — |
+| 11 | Zero-friction drift feedback | `feat(11/25): improve zero friction drift feedback` | Pending | — | — |
+| 12 | Collision feedback | `feat(12/25): add collision feedback` | Pending | — | — |
+| 13 | Iceberg warning system | `feat(13/25): add iceberg warning system` | Pending | — | — |
+| 14 | Iceberg movement and calving effects | `feat(14/25): improve iceberg movement and calving effects` | Pending | — | — |
+| 15 | Chamber hazard indicators | `feat(15/25): add chamber hazard indicators` | Pending | — | — |
+| 16 | Level progress HUD | `feat(16/25): add level progress HUD` | Pending | — | — |
+| 17 | Level completion effects | `feat(17/25): improve level completion effects` | Pending | — | — |
+| 18 | Failure and retry feedback | `feat(18/25): improve failure and retry feedback` | Pending | — | — |
+| 19 | Tutorial improvements | `feat(19/25): improve tutorial guidance` | Pending | — | — |
+| 20 | Pause and controls overlay | `feat(20/25): add pause and controls overlay` | Pending | — | — |
+| 21 | Sound effects and mute control | `feat(21/25): add sound effects and mute control` | Pending | — | — |
+| 22 | Ambient fjord atmosphere | `feat(22/25): add ambient fjord atmosphere` | Pending | — | — |
+| 23 | High scores and statistics | `feat(23/25): add persistent scores and statistics` | Pending | — | — |
+| 24 | Mobile and keyboard accessibility | `feat(24/25): improve mobile and keyboard accessibility` | Pending | — | — |
+| 25 | Performance and visual polish | `feat(25/25): optimize performance and visual polish` | Pending | — | — |

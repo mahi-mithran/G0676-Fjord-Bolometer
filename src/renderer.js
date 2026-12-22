@@ -1,5 +1,5 @@
 import { GATE } from './game.js';
-import { done, RANGE } from './heat.js';
+import { done, RANGE, rayEnd } from './heat.js';
 export function createRenderer(cv) {
   const g = cv.getContext('2d'), m = document.createElement('canvas'); m.width = 800; m.height = 500; const mg = m.getContext('2d');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -32,7 +32,20 @@ export function createRenderer(cv) {
       if (b.wt > 0) { g.globalAlpha = 0.3 + 0.3 * Math.sin(c * 12); g.fillStyle = '#ff6a4a'; g.beginPath(); g.ellipse(b.x, 490, b.r * 1.4, 8, 0, 0, 7); g.fill(); g.fillRect(b.x - 2, 0, 4, 26); g.globalAlpha = 1; }
       else { g.fillStyle = '#e8f6ff'; g.beginPath(); for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283, r = b.r * (0.8 + 0.25 * ((i * 7) % 3) / 2); g.lineTo(b.x + Math.cos(a) * r, b.y + Math.sin(a) * r); } g.fill(); }
     }
-    const r = s.rig; g.save(); g.translate(r.x, r.y); g.rotate(r.ang);
+    const r = s.rig, aim = rayEnd(r, s.ch.walls || [], RANGE);
+    g.save();
+    g.strokeStyle = r.scanning ? 'rgba(255,190,90,.85)' : T.glow;
+    g.globalAlpha = r.scanning ? 0.7 : 0.42;
+    g.lineWidth = 1.5;
+    g.setLineDash([6, 6]);
+    g.beginPath(); g.moveTo(r.x + Math.cos(r.ang) * 20, r.y + Math.sin(r.ang) * 20); g.lineTo(aim.x, aim.y); g.stroke();
+    g.setLineDash([]);
+    g.globalAlpha = aim.blocked ? 0.75 : 0.55;
+    g.beginPath(); g.arc(aim.x, aim.y, aim.blocked ? 4 : 6, 0, 7); g.stroke();
+    g.beginPath(); g.moveTo(aim.x - 9, aim.y); g.lineTo(aim.x - 4, aim.y); g.moveTo(aim.x + 4, aim.y); g.lineTo(aim.x + 9, aim.y);
+    g.moveTo(aim.x, aim.y - 9); g.lineTo(aim.x, aim.y - 4); g.moveTo(aim.x, aim.y + 4); g.lineTo(aim.x, aim.y + 9); g.stroke();
+    g.restore();
+    g.save(); g.translate(r.x, r.y); g.rotate(r.ang);
     if (r.scanning) { g.fillStyle = `rgba(255,170,60,${0.18 + 0.1 * Math.sin(c * 30)})`; g.beginPath(); g.moveTo(0, 0); g.lineTo(RANGE, -RANGE * 0.1); g.lineTo(RANGE, RANGE * 0.1); g.fill(); }
     g.fillStyle = '#dff3ff'; g.strokeStyle = T.glow; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 14, 0, 7); g.fill(); g.stroke();
     g.fillStyle = T.glow; g.fillRect(4, -3, 22, 6); g.restore();

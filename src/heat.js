@@ -1,9 +1,22 @@
 export const RANGE = 300, SCAN_TIME = 0.8;
+const W = 800, H = 500;
 export const newHeat = (ch) => ch.sources.map(([x, y, d]) => ({ x, y, decoy: !!d, rev: false, c: 0 }));
 export const mapped = (h) => h.filter((s) => !s.decoy && s.rev).length;
 export const total = (h) => h.filter((s) => !s.decoy).length;
 export const done = (h) => mapped(h) === total(h);
 const inWall = (x, y, ws) => ws.some(([a, b, w, hh]) => x >= a && x <= a + w && y >= b && y <= b + hh);
+/** Traces the sensor ray from rig along ang up to max px, stopping at walls or bounds. */
+export function rayEnd(r, walls = [], max = RANGE, ang = r.ang) {
+  const dx = Math.cos(ang), dy = Math.sin(ang);
+  let last = 0, blocked = false;
+  for (let t = 4; t <= max; t += 4) {
+    const x = r.x + dx * t, y = r.y + dy * t;
+    if (x < 0 || x > W || y < 0 || y > H || inWall(x, y, walls)) { blocked = true; break; }
+    last = t;
+  }
+  if (!blocked) last = max;
+  return { x: r.x + dx * last, y: r.y + dy * last, dist: last, blocked };
+}
 export function canSee(r, s, walls = []) {
   const d = Math.hypot(s.x - r.x, s.y - r.y);
   for (let t = 10; t < d; t += 10) if (inWall(r.x + (s.x - r.x) * t / d, r.y + (s.y - r.y) * t / d, walls)) return false;

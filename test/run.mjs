@@ -1,7 +1,7 @@
 import { Game } from '../src/game.js';
 import { levels } from '../src/levels.js';
 import { newRig, updateRig, W, H, R } from '../src/rig.js';
-import { canSee, done } from '../src/heat.js';
+import { canSee, done, rayEnd, RANGE } from '../src/heat.js';
 import { updateFric, newFric } from '../src/friction.js';
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 const mk = () => { let seed = 7; const rng = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
@@ -61,6 +61,12 @@ function solveChamber(g, log) {
   for (let i = 0; i < 20; i++) g.step(1 / 60, { ...idle, scan: true }); ok(!s.rev, 'partial hold does not reveal');
   for (let i = 0; i < 60; i++) g.step(1 / 60, { ...idle, scan: true }); ok(s.rev, 'held scan reveals source');
   ok(!done(g.heat), 'exit locked with sources remaining'); g.heat.forEach((x) => (x.rev = true)); ok(done(g.heat), 'all mapped unlocks exit');
+  const rw = rayEnd({ x: 100, y: 250, ang: 0 }, [[200, 200, 24, 100]], RANGE);
+  ok(rw.blocked && rw.x <= 200 && rw.dist < RANGE, 'sensor aim ray stops at wall');
+  const rb = rayEnd({ x: 700, y: 250, ang: 0 }, [], RANGE);
+  ok(rb.blocked && rb.x <= W && rb.dist < 110, 'sensor aim ray stops at arena bound');
+  const rf = rayEnd({ x: 200, y: 250, ang: 0 }, [], RANGE);
+  ok(!rf.blocked && rf.dist === RANGE, 'sensor aim ray reaches full range in open space');
 }
 { // pause / reset / menu
   const { g } = mk(); g.start(); g.li = 2; g.loadLevel(); g.bergs.t = 0.05; g.step(0.04, { ...idle, dx: 1 }); g.pause();
