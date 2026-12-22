@@ -1,4 +1,5 @@
 export const RANGE = 300, SCAN_TIME = 0.8;
+export const RANGE_TICKS = [100, 200, RANGE];
 const W = 800, H = 500;
 export const newHeat = (ch) => ch.sources.map(([x, y, d]) => ({ x, y, decoy: !!d, rev: false, c: 0, revT: 0 }));
 export const mapped = (h) => h.filter((s) => !s.decoy && s.rev).length;

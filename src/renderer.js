@@ -1,5 +1,5 @@
 import { GATE } from './game.js';
-import { done, RANGE, rayEnd, beamPolygon } from './heat.js';
+import { done, RANGE, RANGE_TICKS, rayEnd, beamPolygon } from './heat.js';
 export function createRenderer(cv) {
   const g = cv.getContext('2d'), m = document.createElement('canvas'); m.width = 800; m.height = 500; const mg = m.getContext('2d');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -71,6 +71,24 @@ export function createRenderer(cv) {
       g.moveTo(poly[0].x, poly[0].y); g.lineTo(poly[poly.length - 1].x, poly[poly.length - 1].y); g.stroke();
       g.restore();
     }
+    g.save();
+    g.strokeStyle = r.scanning ? 'rgba(255,205,120,0.32)' : T.glow;
+    g.globalAlpha = r.scanning ? 0.42 : 0.16;
+    g.lineWidth = 1;
+    g.setLineDash([4, 8]);
+    g.beginPath();
+    if (r.scanning) g.arc(r.x, r.y, RANGE, 0, 7);
+    else g.arc(r.x, r.y, RANGE, r.ang - 0.55, r.ang + 0.55);
+    g.stroke();
+    g.setLineDash([]);
+    const ca = Math.cos(r.ang), sa = Math.sin(r.ang), nx = -sa, ny = ca;
+    g.globalAlpha = r.scanning ? 0.48 : 0.25;
+    for (const tk of RANGE_TICKS) {
+      if (tk > aim.dist) break;
+      const tx = r.x + ca * tk, ty = r.y + sa * tk, sz = tk === RANGE ? 6 : 3.5;
+      g.beginPath(); g.moveTo(tx - nx * sz, ty - ny * sz); g.lineTo(tx + nx * sz, ty + ny * sz); g.stroke();
+    }
+    g.restore();
     g.save();
     g.strokeStyle = r.scanning ? 'rgba(255,190,90,.85)' : T.glow;
     g.globalAlpha = r.scanning ? 0.7 : 0.42;
