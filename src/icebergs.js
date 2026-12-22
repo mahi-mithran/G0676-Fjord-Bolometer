@@ -8,16 +8,21 @@ export function warnProgress(b, L) {
 export function updateBergs(b, L, rig, dt, rush, rng) {
   const ev = [], c = L.bergs; if (!c) return ev;
   b.t -= dt * (rush ? 2 : 1);
-  if (b.t <= 0) { b.t = c.every; b.list.push({ x: 120 + rng() * 580, y: 30, r: 28, wt: c.warn, vy: 0 }); ev.push({ type: 'warn' }); }
+  if (b.t <= 0) {
+    b.t = c.every;
+    b.list.push({ x: 120 + rng() * 580, y: 30, r: 28, wt: c.warn, vy: 0, rot: rng() * 6.283, vrot: (rng() - 0.5) * 1.4, seed: Math.floor(rng() * 100) });
+    ev.push({ type: 'warn' });
+  }
   for (let i = b.list.length - 1; i >= 0; i--) {
     const g = b.list[i];
-    if (g.wt > 0) { g.wt -= dt; if (g.wt <= 0) g.vy = c.speed * 2.2; continue; }
+    if (g.wt > 0) { g.wt -= dt; if (g.wt <= 0) { g.vy = c.speed * 2.2; ev.push({ type: 'drop', x: g.x, y: g.y }); } continue; }
     g.y += g.vy * dt;
+    g.rot = (g.rot || 0) + (g.vrot || 0) * dt;
     if (Math.hypot(g.x - rig.x, g.y - rig.y) < g.r + 14) {
       const a = Math.atan2(rig.y - g.y, rig.x - g.x); rig.vx += Math.cos(a) * 320; rig.vy += Math.sin(a) * 320;
       b.list.splice(i, 1); ev.push({ type: 'hit', x: g.x, y: g.y }); continue;
     }
-    if (g.y > 480) { b.list.splice(i, 1); b.blocked++; ev.push({ type: 'block' }); }
+    if (g.y > 480) { b.list.splice(i, 1); b.blocked++; ev.push({ type: 'block', x: g.x, y: 486 }); }
   }
   return ev;
 }

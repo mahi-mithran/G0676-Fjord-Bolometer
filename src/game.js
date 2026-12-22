@@ -66,8 +66,9 @@ export class Game {
     }
     for (const e of updateBergs(this.bergs, L, r, dt, !!this.ch.rush, this.rng)) {
       if (e.type === 'warn') this.text('CALVING!', 400, 100, '#ff8a6a');
+      if (e.type === 'drop') { this.burst(e.x, e.y, '#dff6ff', 14, 130); fx.shake = Math.max(fx.shake, 4); }
       if (e.type === 'hit') { this.hull -= 20; r.hitT = 0.45; fx.shake = 12; this.burst(e.x, e.y, '#fff', 24); this.ring(r.x, r.y, '#ff6a5a', 72, 0.45, 3); this.text('-20 HULL', r.x, r.y - 20, '#f66'); }
-      if (e.type === 'block') this.text(`ROUTE BLOCKED ${this.bergs.blocked}/${L.bergs.limit}`, 400, 440, '#f88');
+      if (e.type === 'block') { this.text(`ROUTE BLOCKED ${this.bergs.blocked}/${L.bergs.limit}`, 400, 440, '#f88'); this.burst(e.x ?? 400, e.y ?? 486, '#a8dcff', 16, 120); this.ring(e.x ?? 400, e.y ?? 486, '#8ac6f2', 52, 0.55, 2.5); }
     }
     if (L.bergs && this.bergs.blocked >= L.bergs.limit) return this.over('Route blocked');
     if (this.hull <= 0) { this.hull = 0; return this.over('Hull destroyed'); }

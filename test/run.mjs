@@ -3,7 +3,7 @@ import { levels } from '../src/levels.js';
 import { newRig, updateRig, W, H, R } from '../src/rig.js';
 import { canSee, done, rayEnd, beamPolygon, chargePct, heatSignal, RANGE, RANGE_TICKS } from '../src/heat.js';
 import { updateFric, newFric, fricStatus, driftIntensity } from '../src/friction.js';
-import { warnProgress } from '../src/icebergs.js';
+import { warnProgress, updateBergs } from '../src/icebergs.js';
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 const mk = () => { let seed = 7; const rng = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const v = { scenes: [], show(s) { this.scenes.push(s); }, hud() {} }; const inp = { read: () => ({ dx: 0, dy: 0, rot: 0, scan: false, aimTo: null }) };
@@ -45,6 +45,10 @@ function solveChamber(g, log) {
   ({ g } = mk()); g.start(); g.li = 2; g.loadLevel(); g.bergs.blocked = 5; g.bergs.list.push({ x: 700, y: 478, r: 28, wt: 0, vy: 100 }); g.step(0.05, idle);
   ok(g.scene === 'over' && g.reason === 'Route blocked', 'game over: route blocked');
   ok(warnProgress({ wt: 2.5 }, levels[2]) === 0 && Math.abs(warnProgress({ wt: 1.25 }, levels[2]) - 0.5) < 0.01 && warnProgress({ wt: 0 }, levels[2]) === 1, 'warnProgress tracks iceberg calving countdown');
+  const bs = { list: [{ x: 300, y: 30, r: 28, wt: 0.02, vy: 0, rot: 0, vrot: 1 }], blocked: 0, t: 99 };
+  const dropEv = updateBergs(bs, levels[2], { x: 60, y: 250, vx: 0, vy: 0 }, 0.05, false, () => 0.5);
+  updateBergs(bs, levels[2], { x: 60, y: 250, vx: 0, vy: 0 }, 0.1, false, () => 0.5);
+  ok(dropEv.some((e) => e.type === 'drop') && bs.list[0].rot > 0 && bs.list[0].y > 30, 'calving emits drop event and rotates falling berg');
   ({ g } = mk()); g.start(); g.time = 0.01; g.step(0.05, idle); ok(g.scene === 'over' && g.reason === 'Time ran out', 'game over: timeout');
 }
 { // physics
