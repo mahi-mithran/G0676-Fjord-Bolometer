@@ -16,8 +16,23 @@ export function createRenderer(cv) {
     g.globalAlpha = 1;
     if (zero) { g.fillStyle = '#fff'; for (let i = 0; i < 50; i++) g.fillRect((i * 97) % 800, (i * 53) % 500, 1.5, 1.5); }
     g.fillStyle = 'rgba(207,232,243,.22)'; for (const [x, y, w, h] of s.ch.walls || []) g.fillRect(x, y, w, h);
-    const ok = done(s.heat); g.lineWidth = 2; g.fillStyle = ok ? 'rgba(90,255,150,.4)' : 'rgba(255,90,90,.25)'; g.beginPath(); g.arc(GATE.x, GATE.y, GATE.r, 0, 7); g.fill();
+    const ok = done(s.heat);
+    g.save();
+    g.lineWidth = 2; g.fillStyle = ok ? 'rgba(90,255,150,.38)' : 'rgba(255,90,90,.22)';
+    g.beginPath(); g.arc(GATE.x, GATE.y, GATE.r, 0, 7); g.fill();
     g.strokeStyle = ok ? '#7fff9f' : '#ff6a6a'; g.stroke();
+    g.translate(GATE.x, GATE.y);
+    if (ok) {
+      g.rotate(calm ? 0 : c * 1.6);
+      g.setLineDash([10, 7]); g.strokeStyle = '#d4ffe0'; g.lineWidth = 2.5;
+      g.beginPath(); g.arc(0, 0, GATE.r + 7, 0, 7); g.stroke(); g.setLineDash([]);
+      g.fillStyle = '#eafff0'; g.font = 'bold 10px system-ui,sans-serif'; g.textAlign = 'center';
+      g.rotate(calm ? 0 : -c * 1.6); g.fillText('EXIT', 0, 4);
+    } else {
+      g.strokeStyle = 'rgba(255,110,110,0.55)'; g.lineWidth = 2;
+      g.beginPath(); g.moveTo(-7, -7); g.lineTo(7, 7); g.moveTo(7, -7); g.lineTo(-7, 7); g.stroke();
+    }
+    g.restore();
     for (const q of s.heat) if (q.rev) {
       const k = 1 - Math.pow(1 - (q.revT ?? 1), 3), rad = 24 + 56 * k;
       const gr = g.createRadialGradient(q.x, q.y, 0, q.x, q.y, rad);

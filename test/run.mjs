@@ -33,7 +33,7 @@ function solveChamber(g, log) {
     const n = levels[li].chambers.length; let ch = 0;
     while (g.scene === 'playing' && ch < n) { solveChamber(g, log); ch++; }
     ok(g.bergs.blocked < (levels[li].bergs?.limit ?? 99) && g.time > 0, `level ${li + 1} winnable (time left ${g.time.toFixed(0)}/${levels[li].time}, blocked ${g.bergs.blocked}, hull ${g.hull})`);
-    if (li < 5) { ok(g.scene === 'levelDone', `level ${li + 1} -> levelDone`); g.step(0.05, idle); g.next(); }
+    if (li < 5) { ok(g.scene === 'levelDone', `level ${li + 1} -> levelDone`); if (li === 0) ok(g.doneInfo && g.doneInfo.totalBonus === g.doneInfo.speed + g.doneInfo.accBonus + g.doneInfo.hullBonus, 'levelDone records bonus breakdown'); g.step(0.05, idle); g.next(); }
   }
   ok(g.scene === 'win', 'victory screen reached after level 6'); ok(g.score > 0, 'score ' + g.score);
   const { g: pg } = mk(); pg.start(); pg.li = 1; pg.loadLevel();

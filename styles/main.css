@@ -22,6 +22,11 @@ button:hover{background:var(--acc);color:#000}:focus-visible{outline:3px solid #
 body[data-scene=menu] #menu,body[data-scene=paused] #paused,body[data-scene=levelDone] #levelDone,body[data-scene=over] #over,body[data-scene=win] #win{display:flex}
 h1{font-size:clamp(26px,7vw,54px);margin:0;letter-spacing:.12em;text-transform:uppercase;color:var(--acc);text-shadow:0 0 24px var(--acc)}h2{margin:0;color:var(--acc)}
 .sub{opacity:.7;margin:0}.card{max-width:520px;font-size:13px;line-height:1.6;border:1px solid #fff3;border-radius:8px;padding:10px}
+.stats-grid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:520px}
+.stat-chip{background:#0b1a30cc;border:1px solid #ffffff26;border-radius:8px;padding:6px 12px;font-size:12px;min-width:96px}
+.stat-chip b{display:block;font-size:16px;color:var(--acc)}
+.auto-wrap{width:180px;height:4px;border-radius:99px;background:#ffffff22;overflow:hidden}
+#autoBar{display:block;height:100%;width:100%;background:var(--acc);transition:width .1s linear}
 #touch{display:none;justify-content:space-between;padding:10px}.pad{display:grid;grid-template:repeat(2,52px)/repeat(3,52px);gap:4px}
 .pad [data-act=up]{grid-column:2}.pad [data-act=left]{grid-row:2;grid-column:1}.pad [data-act=down]{grid-row:2;grid-column:2}.pad [data-act=right]{grid-row:2;grid-column:3}
 .scan{width:96px;height:96px;border-radius:50%;font-weight:700}.pad button,.scan{touch-action:none}

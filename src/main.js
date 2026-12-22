@@ -9,11 +9,17 @@ const view = {
   show(scene, g) {
     body.dataset.scene = scene; if (g.L) body.dataset.level = g.li + 1;
     if (scene === 'over') $('reason').textContent = g.reason;
-    if (scene === 'levelDone') $('sum').textContent = g.summary;
+    if (scene === 'levelDone') {
+      $('sum').textContent = g.summary;
+      const d = g.doneInfo;
+      $('doneGrid').innerHTML = d ? `<div class="stat-chip">SPEED<b>+${d.speed}</b></div><div class="stat-chip">ACCURACY<b>+${d.accBonus} (${d.accPct}%)</b></div><div class="stat-chip">HULL<b>+${d.hullBonus}</b></div><div class="stat-chip">SCORE<b>${g.score}</b></div>` : '';
+      $('autoBar').style.width = '100%';
+    }
     if (scene === 'win') $('wsum').textContent = `${g.summary} · Final score ${g.score}`;
     const f = document.querySelector(`#${scene} button`); if (f) f.focus(); else if (scene === 'playing') cv.focus();
   },
   hud(g) {
+    if (g.scene === 'levelDone' && g.autoMax) { $('autoBar').style.width = `${Math.max(0, Math.min(100, (g.auto / g.autoMax) * 100))}%`; return; }
     const lp = levelProgress(g);
     $('lvl').textContent = `${lp.level} / ${levels.length}`; $('score').textContent = g.score; $('time').textContent = Math.ceil(g.time);
     $('time').className = lp.timeLow ? 'low' : '';

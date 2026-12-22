@@ -38,7 +38,7 @@ export class Game {
     fx.txt = fx.txt.filter((t) => { t.y -= 24 * dt; return (t.l -= dt) > 0; }); fx.shake = Math.max(0, fx.shake - dt * 30);
     fx.rings = fx.rings.filter((q) => (q.l -= dt) > 0);
     fx.wake = fx.wake.filter((w) => (w.l -= dt) > 0);
-    if (this.scene === 'levelDone') { this.auto -= dt; if (this.auto <= 0) this.next(); return; }
+    if (this.scene === 'levelDone') { this.auto -= dt; this.view.hud(this); if (this.auto <= 0) this.next(); return; }
     if (this.scene === 'win' && this.rng() < 0.4) this.burst(100 + this.rng() * 600, 80 + this.rng() * 300, ['#ffd34a', '#7fb0ff', '#3dffa0', '#ff7a5a'][(this.rng() * 4) | 0], 14, 200);
     if (this.scene !== 'playing') return;
     const L = this.L, r = this.rig;
@@ -76,12 +76,15 @@ export class Game {
     this.view.hud(this);
   }
   chamberDone() {
-    this.burst(GATE.x, GATE.y, '#7fff9f', 30);
+    this.burst(GATE.x, GATE.y, '#7fff9f', 30); this.ring(GATE.x, GATE.y, '#7fff9f', 140, 0.75, 4);
     if (++this.ci < this.L.chambers.length) { this.loadChamber(); this.text(`CHAMBER ${this.ci + 1}`, 400, 250, '#fff'); return; }
     const acc = this.stats.hit / Math.max(0.01, this.stats.hit + this.stats.miss);
     const sp = Math.round(this.time * 5), ac = Math.round(acc * 300), hl = Math.round(this.hull * 3);
-    this.score += sp + ac + hl; this.summary = `Speed +${sp} · Accuracy +${ac} (${Math.round(acc * 100)}%) · Hull +${hl}`;
-    this.auto = 4; this.show(this.li === levels.length - 1 ? 'win' : 'levelDone');
+    this.score += sp + ac + hl;
+    this.doneInfo = { speed: sp, accBonus: ac, accPct: Math.round(acc * 100), hullBonus: hl, totalBonus: sp + ac + hl, timeLeft: Math.ceil(this.time), hull: Math.round(this.hull) };
+    this.summary = `Speed +${sp} · Accuracy +${ac} (${this.doneInfo.accPct}%) · Hull +${hl}`;
+    for (let i = 0; i < 3; i++) this.burst(200 + i * 200, 180 + (i % 2) * 80, ['#7fff9f', '#ffd34a', '#7fb0ff'][i], 18, 210);
+    this.auto = 4; this.autoMax = 4; this.show(this.li === levels.length - 1 ? 'win' : 'levelDone');
   }
   next() { if (this.scene !== 'levelDone') return; this.li++; this.loadLevel(); }
   /** Single rAF loop for the page lifetime. */
