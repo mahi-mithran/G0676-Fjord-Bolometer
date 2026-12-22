@@ -263,6 +263,12 @@ export function createRenderer(cv) {
     }
     for (const p of s.fx.p) { g.globalAlpha = Math.min(1, p.l * 2); g.fillStyle = p.c; g.fillRect(p.x - 2, p.y - 2, 4, 4); } g.globalAlpha = 1;
     g.font = 'bold 16px system-ui,sans-serif'; g.textAlign = 'center';
-    for (const t of s.fx.txt) { g.globalAlpha = Math.min(1, t.l); g.fillStyle = t.c; g.fillText(t.t, t.x, t.y); } g.globalAlpha = 1; g.restore();
+    for (const t of s.fx.txt) { g.globalAlpha = Math.min(1, t.l); g.fillStyle = t.c; g.fillText(t.t, t.x, t.y); } g.globalAlpha = 1;
+    if (s.scene === 'over') {
+      const vg = g.createRadialGradient(400, 250, 140, 400, 250, 500);
+      vg.addColorStop(0, 'rgba(180,25,20,0)'); vg.addColorStop(1, 'rgba(180,25,20,0.42)');
+      g.fillStyle = vg; g.fillRect(0, 0, 800, 500);
+    }
+    g.restore();
   };
 }

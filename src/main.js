@@ -8,7 +8,12 @@ const cv = $('cv'), body = document.body;
 const view = {
   show(scene, g) {
     body.dataset.scene = scene; if (g.L) body.dataset.level = g.li + 1;
-    if (scene === 'over') $('reason').textContent = g.reason;
+    if (scene === 'over') {
+      $('reason').textContent = g.reason;
+      const f = g.failInfo;
+      $('overGrid').innerHTML = f ? `<div class="stat-chip">CHAMBER<b>${f.chamber}/${f.chambers}</b></div><div class="stat-chip">MAPPED<b>${f.mapped}/${f.total}</b></div><div class="stat-chip">HULL<b>${f.hull}%</b></div><div class="stat-chip">TIME<b>${f.timeLeft}s</b></div>` : '';
+      $('overTip').textContent = f ? `Tip: ${f.tip}` : '';
+    }
     if (scene === 'levelDone') {
       $('sum').textContent = g.summary;
       const d = g.doneInfo;

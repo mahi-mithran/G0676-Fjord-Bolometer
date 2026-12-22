@@ -26,7 +26,24 @@ export class Game {
     this.bergs.list = []; this.cool = 1; this.tgt = null; this.fx.wake = []; this.signal = heatSignal(this.heat, this.rig);
   }
   pause() { if (this.scene === 'playing') this.show('paused'); else if (this.scene === 'paused') this.show('playing'); }
-  over(reason) { this.reason = reason; this.burst(this.rig.x, this.rig.y, '#ff6a5a', 40); this.fx.shake = 14; this.show('over'); }
+  over(reason) {
+    this.reason = reason;
+    const tip = reason === 'Hull destroyed'
+      ? 'Watch the red drop lanes and clear them before the calving timer closes.'
+      : reason === 'Route blocked'
+        ? 'Map sources quickly before calving icebergs seal the lower channel.'
+        : 'Follow the warm thermal arc around your rig to locate heat sources faster.';
+    this.failInfo = {
+      reason, tip, level: this.li + 1, name: this.L?.name || '',
+      chamber: this.ci + 1, chambers: this.L?.chambers?.length || 1,
+      mapped: this.heat ? mapped(this.heat) : 0, total: this.heat ? total(this.heat) : 0,
+      timeLeft: Math.ceil(this.time || 0), hull: Math.round(this.hull || 0),
+      blocked: this.bergs?.blocked || 0, limit: this.L?.bergs?.limit || 0,
+    };
+    this.burst(this.rig.x, this.rig.y, '#ff6a5a', 40);
+    this.ring(this.rig.x, this.rig.y, '#ff6a5a', 150, 0.85, 4);
+    this.fx.shake = 14; this.show('over');
+  }
   text(t, x, y, c = '#fff') { this.fx.txt.push({ t, x, y, c, l: 1.4 }); }
   ring(x, y, c, maxR = 85, life = 0.65, lw = 3) { this.fx.rings.push({ x, y, c, maxR, l: life, maxL: life, lw }); }
   burst(x, y, c, n = 16, sp = 160) {

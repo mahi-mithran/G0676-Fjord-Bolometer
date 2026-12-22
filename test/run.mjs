@@ -45,6 +45,7 @@ function solveChamber(g, log) {
 { // game over: hull, block, timeout
   let { g } = mk(); g.start(); g.li = 2; g.loadLevel(); g.hull = 20; g.bergs.list.push({ x: g.rig.x, y: g.rig.y, r: 28, wt: 0, vy: 50 }); g.step(0.016, idle);
   ok(g.scene === 'over' && g.reason === 'Hull destroyed', 'game over: hull destroyed');
+  ok(g.failInfo && g.failInfo.reason === 'Hull destroyed' && g.failInfo.tip.length > 10 && g.failInfo.hull === 0, 'failInfo records hull failure details and tip');
   ({ g } = mk()); g.start(); g.li = 2; g.loadLevel(); g.bergs.blocked = 5; g.bergs.list.push({ x: 700, y: 478, r: 28, wt: 0, vy: 100 }); g.step(0.05, idle);
   ok(g.scene === 'over' && g.reason === 'Route blocked', 'game over: route blocked');
   ok(warnProgress({ wt: 2.5 }, levels[2]) === 0 && Math.abs(warnProgress({ wt: 1.25 }, levels[2]) - 0.5) < 0.01 && warnProgress({ wt: 0 }, levels[2]) === 1, 'warnProgress tracks iceberg calving countdown');
