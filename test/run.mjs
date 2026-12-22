@@ -2,7 +2,7 @@ import { Game } from '../src/game.js';
 import { levels } from '../src/levels.js';
 import { newRig, updateRig, W, H, R } from '../src/rig.js';
 import { canSee, done, rayEnd, beamPolygon, chargePct, heatSignal, RANGE, RANGE_TICKS } from '../src/heat.js';
-import { updateFric, newFric, fricStatus } from '../src/friction.js';
+import { updateFric, newFric, fricStatus, driftIntensity } from '../src/friction.js';
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 const mk = () => { let seed = 7; const rng = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const v = { scenes: [], show(s) { this.scenes.push(s); }, hud() {} }; const inp = { read: () => ({ dx: 0, dy: 0, rot: 0, scan: false, aimTo: null }) };
@@ -57,6 +57,7 @@ function solveChamber(g, log) {
   const fsAlt = fricStatus({ mode: 'high', t: 7.5 }, { fric: 'alt', period: 9 });
   const fsSw = fricStatus({ mode: 'zero', t: 0 }, { fric: 'switch' });
   ok(fsAlt.kind === 'alt' && fsAlt.soon && Math.abs(fsAlt.remaining - 1.5) < 0.01 && fsSw.kind === 'switch' && !fsSw.soon, 'fricStatus reports alt countdown, imminent warning, and switch kind');
+  ok(driftIntensity({ vx: 200, vy: 0 }, 'high') === 0 && driftIntensity({ vx: 280, vy: 0 }, 'zero') === 1 && driftIntensity({ vx: 150, vy: 0 }, 'zero') > 0, 'driftIntensity scales in zero friction and is 0 in high');
   const w = newRig(100, 250); w.vx = 400; for (let i = 0; i < 30; i++) updateRig(w, idle, 'zero', 1 / 60, [[200, 200, 24, 100]]); ok(w.x < 200, 'rig cannot pass through wall');
   const sr = newRig(400, 250); sr.ang = 3.0;
   updateRig(sr, { ...idle, aimTo: { x: 300, y: 236 } }, 'high', 1 / 60);

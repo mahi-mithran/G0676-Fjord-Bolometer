@@ -15,3 +15,8 @@ export function fricStatus(f, L) {
   const remaining = Math.max(0, L.period - f.t);
   return { mode, label, remaining, ratio: Math.min(1, f.t / L.period), soon: remaining <= 2, kind: 'alt' };
 }
+/** Returns 0..1 intensity of zero-friction inertia drift based on rig speed. */
+export function driftIntensity(r, mode) {
+  if (mode !== 'zero') return 0;
+  return Math.max(0, Math.min(1, (Math.hypot(r.vx, r.vy) - 20) / 260));
+}

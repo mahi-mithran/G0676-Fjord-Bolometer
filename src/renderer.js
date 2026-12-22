@@ -1,6 +1,6 @@
 import { GATE } from './game.js';
 import { done, RANGE, RANGE_TICKS, rayEnd, beamPolygon } from './heat.js';
-import { fricStatus } from './friction.js';
+import { fricStatus, driftIntensity } from './friction.js';
 export function createRenderer(cv) {
   const g = cv.getContext('2d'), m = document.createElement('canvas'); m.width = 800; m.height = 500; const mg = m.getContext('2d');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -141,6 +141,20 @@ export function createRenderer(cv) {
       const va = Math.atan2(r.vy, r.vx), vl = Math.min(34, 18 + rsp / 22);
       g.save(); g.strokeStyle = 'rgba(210,240,255,0.35)'; g.lineWidth = 1.5;
       g.beginPath(); g.moveTo(r.x + Math.cos(va) * 16, r.y + Math.sin(va) * 16); g.lineTo(r.x + Math.cos(va) * vl, r.y + Math.sin(va) * vl); g.stroke(); g.restore();
+    }
+    const di = driftIntensity(r, s.fric.mode);
+    if (di > 0.02) {
+      const va = Math.atan2(r.vy, r.vx), px = -Math.sin(va), py = Math.cos(va);
+      g.save();
+      g.strokeStyle = '#9ff2ff'; g.globalAlpha = 0.25 + di * 0.45; g.lineWidth = 1.4;
+      for (const off of [-9, 0, 9]) {
+        const len = 14 + di * (off === 0 ? 30 : 20);
+        const sx = r.x - Math.cos(va) * 12 + px * off, sy = r.y - Math.sin(va) * 12 + py * off;
+        g.beginPath(); g.moveTo(sx, sy); g.lineTo(sx - Math.cos(va) * len, sy - Math.sin(va) * len); g.stroke();
+      }
+      g.globalAlpha = 0.2 + di * 0.35; g.lineWidth = 2;
+      g.beginPath(); g.arc(r.x, r.y, 17, 0, 7); g.stroke();
+      g.restore();
     }
     g.save(); g.translate(r.x, r.y); g.rotate(r.ang);
     g.fillStyle = '#dff3ff'; g.strokeStyle = T.glow; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 14, 0, 7); g.fill(); g.stroke();
