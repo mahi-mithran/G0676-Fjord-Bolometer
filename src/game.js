@@ -130,3 +130,24 @@ export function levelProgress(g) {
     timeLow: g.time <= 15,
   };
 }
+/** Returns contextual non-blocking guidance hint for the current game state. */
+export function getHint(g) {
+  if (!g.L || g.scene !== 'playing') return '';
+  const m = mapped(g.heat), t = total(g.heat);
+  if (done(g.heat)) return g.li === 0 ? 'All sources mapped! Enter the green EXIT gate on the right.' : '';
+  if (g.li === 0) {
+    if (g.tgt) return 'Keep holding SCAN until the lock ring reaches 100%!';
+    if (m === 0 && g.signal && g.signal.dist < 280) return 'Hold Space or mouse button to scan along the dashed aim line.';
+    if (m === 0) return 'Follow the warm arc around your rig · WASD/Arrows move · Mouse/Q/E aim.';
+    return `Great! ${t - m} source${t - m === 1 ? '' : 's'} remaining — follow the warm signal arc.`;
+  }
+  const elapsed = g.L.time - g.time;
+  if (g.ch?.rush) return 'Collapse chamber: calving speed doubled — stay clear of red lanes!';
+  if (g.ci === 0 && elapsed < 10) {
+    if (g.li === 1) return 'Friction alternates — cyan border means zero-friction drift!';
+    if (g.li === 2) return 'Watch red lanes — calving icebergs damage hull & block the route.';
+    if (g.li === 3) return 'Walls block your scan beam — reposition for a clear line of sight.';
+    if (g.li === 4) return 'Pass over SW diamonds to toggle friction · Cool blue rings are decoys.';
+  }
+  return '';
+}

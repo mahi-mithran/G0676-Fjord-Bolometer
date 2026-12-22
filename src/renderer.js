@@ -1,4 +1,4 @@
-import { GATE } from './game.js';
+import { GATE, getHint } from './game.js';
 import { done, RANGE, RANGE_TICKS, rayEnd, beamPolygon } from './heat.js';
 import { fricStatus, driftIntensity } from './friction.js';
 import { warnProgress, chamberHazards } from './icebergs.js';
@@ -264,6 +264,15 @@ export function createRenderer(cv) {
     for (const p of s.fx.p) { g.globalAlpha = Math.min(1, p.l * 2); g.fillStyle = p.c; g.fillRect(p.x - 2, p.y - 2, 4, 4); } g.globalAlpha = 1;
     g.font = 'bold 16px system-ui,sans-serif'; g.textAlign = 'center';
     for (const t of s.fx.txt) { g.globalAlpha = Math.min(1, t.l); g.fillStyle = t.c; g.fillText(t.t, t.x, t.y); } g.globalAlpha = 1;
+    const hint = getHint(s);
+    if (hint) {
+      g.save(); g.font = '600 12px system-ui,sans-serif'; g.textAlign = 'center';
+      const tw = Math.min(720, g.measureText(hint).width + 24), hy = hz.bergs && hz.blockedRatio > 0 ? 454 : 464;
+      g.fillStyle = 'rgba(4,12,28,0.78)'; g.strokeStyle = 'rgba(140,210,255,0.35)'; g.lineWidth = 1;
+      g.beginPath(); g.roundRect ? g.roundRect(400 - tw / 2, hy, tw, 24, 6) : g.rect(400 - tw / 2, hy, tw, 24); g.fill(); g.stroke();
+      g.fillStyle = '#e6f5ff'; g.fillText(hint, 400, hy + 16);
+      g.restore();
+    }
     if (s.scene === 'over') {
       const vg = g.createRadialGradient(400, 250, 140, 400, 250, 500);
       vg.addColorStop(0, 'rgba(180,25,20,0)'); vg.addColorStop(1, 'rgba(180,25,20,0.42)');

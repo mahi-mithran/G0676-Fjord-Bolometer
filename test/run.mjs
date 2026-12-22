@@ -1,4 +1,4 @@
-import { Game, levelProgress } from '../src/game.js';
+import { Game, levelProgress, getHint } from '../src/game.js';
 import { levels } from '../src/levels.js';
 import { newRig, updateRig, W, H, R } from '../src/rig.js';
 import { canSee, done, rayEnd, beamPolygon, chargePct, heatSignal, RANGE, RANGE_TICKS } from '../src/heat.js';
@@ -39,6 +39,11 @@ function solveChamber(g, log) {
   const { g: pg } = mk(); pg.start(); pg.li = 1; pg.loadLevel();
   const p0 = levelProgress(pg); pg.heat.find((s) => !s.decoy).rev = true; const p1 = levelProgress(pg); pg.time = 10; const p2 = levelProgress(pg);
   ok(p0.ratio === 0 && p1.ratio > p0.ratio && p1.ratio < 0.5 && p2.timeLow, 'levelProgress tracks chamber/source ratio and low-time flag');
+  const { g: hg } = mk(); hg.start();
+  const h1 = getHint(hg); hg.heat.forEach((s) => (s.rev = true)); const hExit = getHint(hg);
+  hg.li = 4; hg.loadLevel(); const h5 = getHint(hg);
+  hg.li = 5; hg.loadLevel(); hg.ci = 3; hg.loadChamber(); const hRush = getHint(hg);
+  ok(/Follow/i.test(h1) && /EXIT/i.test(hExit) && /SW/i.test(h5) && /Collapse/i.test(hRush), 'getHint returns contextual tutorial guidance across levels');
   // restart
   g.restart(); ok(g.li === 0 && g.score === 0 && g.hull === 100 && g.scene === 'playing' && g.fx.p.length === 0, 'restart resets everything');
 }
