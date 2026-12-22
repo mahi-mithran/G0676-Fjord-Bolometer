@@ -8,7 +8,9 @@ export function createInput(canvas, root, on) {
     if (e.code === 'Escape' || e.code === 'KeyP') on.pause(); if (e.code === 'KeyR') on.reset(); if (e.code === 'KeyM' && on.mute) on.mute();
   });
   addEventListener('keyup', (e) => k.delete(e.code));
-  addEventListener('blur', () => { k.clear(); s.touch.clear(); s.mouse = false; });
+  const releaseAll = () => { k.clear(); s.touch.clear(); s.mouse = false; };
+  addEventListener('blur', releaseAll);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) releaseAll(); });
   canvas.addEventListener('pointermove', (e) => { s.aimTo = pos(e); });
   canvas.addEventListener('pointerdown', (e) => { s.aimTo = pos(e); if (e.pointerType === 'mouse') s.mouse = true; });
   addEventListener('pointerup', () => { s.mouse = false; });

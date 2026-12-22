@@ -45,4 +45,4 @@ h1{font-size:clamp(26px,7vw,54px);margin:0;letter-spacing:.12em;text-transform:u
   .scan{width:102px;height:102px}
 }
 body:not([data-scene=playing]) #touch{opacity:.3}
-@media(prefers-reduced-motion:reduce){body{transition:none}}
+@media(prefers-reduced-motion:reduce){body,#lvlProg,#autoBar{transition:none}}

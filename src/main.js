@@ -71,6 +71,9 @@ on('pRestart', () => { stats.startRun(); game.restart(); });
 on('cont', () => game.next()); on('resume', () => game.pause()); on('pbtn', () => game.pause());
 on('lbtn', () => game.resetLevel()); on('retry', () => game.resetLevel());
 on('pReset', () => game.resetLevel());
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && game.scene === 'playing') { game.pause(); game.announce('Paused automatically while tab is hidden'); }
+});
 renderMenuStats();
 ['m1', 'm2', 'm3'].forEach((i) => on(i, () => game.menu()));
 game.run(createRenderer(cv));

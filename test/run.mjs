@@ -1,4 +1,4 @@
-import { Game, levelProgress, getHint } from '../src/game.js';
+import { Game, levelProgress, getHint, MAX_PARTICLES, MAX_RINGS } from '../src/game.js';
 import { levels } from '../src/levels.js';
 import { newRig, updateRig, W, H, R } from '../src/rig.js';
 import { canSee, done, rayEnd, beamPolygon, chargePct, heatSignal, RANGE, RANGE_TICKS } from '../src/heat.js';
@@ -147,5 +147,8 @@ function solveChamber(g, log) {
   const notes = []; const ag = new Game({ show() {}, hud() {}, announce(m) { notes.push(m); } }, { read: () => idle }, () => 0.5);
   ag.start(); ag.pause(); ag.pause(); ag.over('Time ran out');
   ok(notes.some((n) => /paused/i.test(n)) && notes.some((n) => /resumed/i.test(n)) && notes.some((n) => /Game over/i.test(n)), 'accessibility live announcements fire for pause, resume, and game over');
+  const { g: cap } = mk(); cap.start();
+  cap.burst(400, 250, '#fff', 500); for (let i = 0; i < 60; i++) cap.ring(400, 250, '#fff');
+  ok(cap.fx.p.length <= MAX_PARTICLES && cap.fx.rings.length <= MAX_RINGS, 'FX particle and ring pools remain capped for performance');
 }
 console.log(fails ? `${fails} FAILED` : 'ALL PASSED'); process.exit(fails ? 1 : 0);

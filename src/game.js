@@ -4,6 +4,7 @@ import { newHeat, scanStep, done, mapped, total, heatSignal } from './heat.js';
 import { newFric, updateFric, toggleFric } from './friction.js';
 import { newBergs, updateBergs } from './icebergs.js';
 export const GATE = { x: 760, y: 250, r: 34 };
+export const MAX_PARTICLES = 180, MAX_RINGS = 24, MAX_TEXT = 16;
 export class Game {
   /** view: {show(scene, game), hud(game)}; input: {read()}; rng: () => [0,1) */
   constructor(view, input, rng = Math.random) {
@@ -47,10 +48,11 @@ export class Game {
     this.ring(this.rig.x, this.rig.y, '#ff6a5a', 150, 0.85, 4);
     this.fx.shake = 14; this.show('over');
   }
-  text(t, x, y, c = '#fff') { this.fx.txt.push({ t, x, y, c, l: 1.4 }); }
-  ring(x, y, c, maxR = 85, life = 0.65, lw = 3) { this.fx.rings.push({ x, y, c, maxR, l: life, maxL: life, lw }); }
+  text(t, x, y, c = '#fff') { this.fx.txt.push({ t, x, y, c, l: 1.4 }); if (this.fx.txt.length > MAX_TEXT) this.fx.txt.shift(); }
+  ring(x, y, c, maxR = 85, life = 0.65, lw = 3) { this.fx.rings.push({ x, y, c, maxR, l: life, maxL: life, lw }); if (this.fx.rings.length > MAX_RINGS) this.fx.rings.shift(); }
   burst(x, y, c, n = 16, sp = 160) {
     for (let i = 0; i < n; i++) { const a = this.rng() * 6.283, v = sp * (0.3 + this.rng()); this.fx.p.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 0.6 + this.rng() * 0.5, c }); }
+    if (this.fx.p.length > MAX_PARTICLES) this.fx.p.splice(0, this.fx.p.length - MAX_PARTICLES);
   }
   step(dt, a) {
     dt = Math.min(dt, 0.05); this.clock += dt; const fx = this.fx;

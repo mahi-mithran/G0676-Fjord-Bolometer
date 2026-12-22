@@ -19,37 +19,51 @@ export function sampleSnow(field, clock, calm = false) {
 }
 export function createRenderer(cv) {
   const g = cv.getContext('2d'), m = document.createElement('canvas'); m.width = 800; m.height = 500; const mg = m.getContext('2d');
-  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const bgC = document.createElement('canvas'); bgC.width = 800; bgC.height = 500; const bgG = bgC.getContext('2d');
+  let cachedLi = -99;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (dpr > 1) { cv.width = 800 * dpr; cv.height = 500 * dpr; }
+  const mq = matchMedia('(prefers-reduced-motion: reduce)');
+  let calm = mq.matches;
+  const onMq = (e) => { calm = e.matches; };
+  mq.addEventListener ? mq.addEventListener('change', onMq) : mq.addListener?.(onMq);
   const snow = createSnowField(42);
-  const drawRidges = (col, baseY, amp, freq, phase) => {
-    g.fillStyle = col; g.beginPath(); g.moveTo(-20, 520);
+  const drawRidgesTo = (ctx, col, baseY, amp, freq, phase) => {
+    ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-20, 520);
     for (let x = -20; x <= 820; x += 40) {
       const y = baseY - Math.abs(Math.sin(x * freq + phase)) * amp - Math.sin(x * freq * 2.1 + phase * 1.7) * (amp * 0.25);
-      g.lineTo(x, y);
+      ctx.lineTo(x, y);
     }
-    g.lineTo(820, 520); g.closePath(); g.fill();
+    ctx.lineTo(820, 520); ctx.closePath(); ctx.fill();
+  };
+  const ensureBg = (li, T) => {
+    if (cachedLi === li) return;
+    cachedLi = li;
+    const gr = bgG.createLinearGradient(0, 0, 0, 500);
+    if (!T) { gr.addColorStop(0, '#04091b'); gr.addColorStop(1, '#0b1e44'); }
+    else { gr.addColorStop(0, T.bg[0]); gr.addColorStop(1, T.bg[1]); }
+    bgG.fillStyle = gr; bgG.fillRect(0, 0, 800, 500);
+    drawRidgesTo(bgG, T ? 'rgba(0,0,0,0.2)' : 'rgba(12,24,52,0.55)', 385, 92, 0.0065, Math.max(0, li) * 1.3 + 0.4);
+    drawRidgesTo(bgG, T ? 'rgba(0,0,0,0.32)' : 'rgba(6,14,32,0.75)', 430, 54, 0.01, Math.max(0, li) * 0.9 + 2.1);
   };
   return (s) => {
-    g.save(); g.clearRect(0, 0, 800, 500);
+    g.save(); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, 800, 500);
     if (!s.L) {
-      const mbg = g.createLinearGradient(0, 0, 0, 500); mbg.addColorStop(0, '#04091b'); mbg.addColorStop(1, '#0b1e44');
-      g.fillStyle = mbg; g.fillRect(0, 0, 800, 500);
+      ensureBg(-1, null); g.drawImage(bgC, 0, 0);
       for (let i = 0; i < 3; i++) {
         g.fillStyle = '#3b6cff'; g.globalAlpha = 0.09; g.beginPath(); g.moveTo(0, 0);
         for (let x = 0; x <= 800; x += 40) g.lineTo(x, 70 + i * 45 + Math.sin(x / 120 + (calm ? 0 : s.clock * 0.3) + i * 2) * 28);
         g.lineTo(800, 0); g.fill();
       }
       g.globalAlpha = 1;
-      drawRidges('rgba(12,24,52,0.55)', 390, 95, 0.006, 0.5);
-      drawRidges('rgba(6,14,32,0.75)', 430, 58, 0.009, 2.2);
       for (const p of sampleSnow(snow, s.clock, calm)) { g.globalAlpha = p.a; g.fillStyle = '#dff3ff'; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill(); }
       g.globalAlpha = 1; g.restore(); return;
     }
     const T = s.L.theme, zero = s.fric.mode === 'zero', c = s.clock;
     if (!calm && s.fx.shake) g.translate((Math.random() - 0.5) * s.fx.shake, (Math.random() - 0.5) * s.fx.shake);
-    const bg = g.createLinearGradient(0, 0, 0, 500); bg.addColorStop(0, T.bg[0]); bg.addColorStop(1, T.bg[1]); g.fillStyle = bg; g.fillRect(-20, -20, 840, 540);
+    ensureBg(s.li, T); g.drawImage(bgC, 0, 0);
     for (let i = 0; i < 3; i++) { g.fillStyle = T.aur; g.globalAlpha = 0.1; g.beginPath(); g.moveTo(0, 0);
-      for (let x = 0; x <= 800; x += 40) g.lineTo(x, 60 + i * 50 + Math.sin(x / 120 + c * 0.4 + i * 2) * 30); g.lineTo(800, 0); g.fill(); }
+      for (let x = 0; x <= 800; x += 40) g.lineTo(x, 60 + i * 50 + Math.sin(x / 120 + (calm ? 0 : c * 0.4) + i * 2) * 30); g.lineTo(800, 0); g.fill(); }
     g.globalAlpha = 1;
     g.fillStyle = 'rgba(235,248,255,0.45)';
     for (let i = 0; i < 36; i++) {
@@ -58,8 +72,6 @@ export function createRenderer(cv) {
       g.globalAlpha = Math.max(0.12, tw * 0.7); g.fillRect(sx, sy, 1.6, 1.6);
     }
     g.globalAlpha = 1;
-    drawRidges('rgba(0,0,0,0.2)', 385, 92, 0.0065, s.li * 1.3 + 0.4);
-    drawRidges('rgba(0,0,0,0.32)', 430, 54, 0.01, s.li * 0.9 + 2.1);
     g.strokeStyle = 'rgba(180,225,255,0.12)'; g.lineWidth = 1;
     for (let i = 0; i < 5; i++) {
       const wy = 456 + i * 9, shift = calm ? 0 : Math.sin(c * 1.1 + i * 1.7) * 18;
