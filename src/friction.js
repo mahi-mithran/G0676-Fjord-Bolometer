@@ -8,3 +8,10 @@ export function updateFric(f, L, dt) {
   if (f.t >= L.period) { toggleFric(f); return true; }
   return false;
 }
+/** Returns friction HUD metadata including countdown ratio and imminent-flip warning. */
+export function fricStatus(f, L) {
+  const mode = f.mode, label = mode === 'zero' ? 'ZERO' : 'HIGH';
+  if (!L || L.fric !== 'alt') return { mode, label, remaining: null, ratio: 0, soon: false, kind: L?.fric === 'switch' ? 'switch' : 'fixed' };
+  const remaining = Math.max(0, L.period - f.t);
+  return { mode, label, remaining, ratio: Math.min(1, f.t / L.period), soon: remaining <= 2, kind: 'alt' };
+}

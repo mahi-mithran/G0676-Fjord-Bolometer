@@ -1,5 +1,6 @@
 import { GATE } from './game.js';
 import { done, RANGE, RANGE_TICKS, rayEnd, beamPolygon } from './heat.js';
+import { fricStatus } from './friction.js';
 export function createRenderer(cv) {
   const g = cv.getContext('2d'), m = document.createElement('canvas'); m.width = 800; m.height = 500; const mg = m.getContext('2d');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -39,7 +40,15 @@ export function createRenderer(cv) {
     hole(s.rig.x, s.rig.y, 110); for (const q of s.heat) if (q.rev) { const k = 1 - Math.pow(1 - (q.revT ?? 1), 3); hole(q.x, q.y, 28 + 62 * k); } hole(GATE.x, GATE.y, 60);
     g.drawImage(m, 0, 0);
     g.strokeStyle = 'rgba(207,232,243,.35)'; for (const [x, y, w, h] of s.ch.walls || []) g.strokeRect(x, y, w, h);
-    g.strokeStyle = zero ? '#7fe8ff' : '#ffb25a'; g.lineWidth = 5; g.strokeRect(2, 2, 796, 496);
+    const fs = fricStatus(s.fric, s.L);
+    const borderCol = zero ? '#7fe8ff' : '#ffb25a';
+    g.strokeStyle = fs.soon && !calm && Math.sin(c * 14) > 0 ? '#ffffff' : borderCol;
+    g.lineWidth = fs.soon ? 6 : 5; g.strokeRect(2, 2, 796, 496);
+    if (fs.kind === 'alt') {
+      const rem = 1 - fs.ratio;
+      g.fillStyle = 'rgba(0,0,0,0.45)'; g.fillRect(280, 7, 240, 6);
+      g.fillStyle = fs.soon ? '#ffffff' : borderCol; g.fillRect(280, 7, 240 * rem, 6);
+    }
     for (const b of s.bergs.list) {
       if (b.wt > 0) { g.globalAlpha = 0.3 + 0.3 * Math.sin(c * 12); g.fillStyle = '#ff6a4a'; g.beginPath(); g.ellipse(b.x, 490, b.r * 1.4, 8, 0, 0, 7); g.fill(); g.fillRect(b.x - 2, 0, 4, 26); g.globalAlpha = 1; }
       else { g.fillStyle = '#e8f6ff'; g.beginPath(); for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283, r = b.r * (0.8 + 0.25 * ((i * 7) % 3) / 2); g.lineTo(b.x + Math.cos(a) * r, b.y + Math.sin(a) * r); } g.fill(); }
