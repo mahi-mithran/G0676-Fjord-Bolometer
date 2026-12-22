@@ -4,7 +4,13 @@ import { createInput } from './input.js';
 import { createRenderer } from './renderer.js';
 import { fricStatus } from './friction.js';
 import { createAudio } from './audio.js';
-const audio = createAudio();
+import { createStats } from './stats.js';
+const audio = createAudio(), stats = createStats();
+const renderMenuStats = () => {
+  const d = stats.data;
+  $('menuStats').innerHTML = d.runs ? `<div class="stat-chip">BEST<b>${d.bestScore}</b></div><div class="stat-chip">RUNS<b>${d.runs}</b></div><div class="stat-chip">WINS<b>${d.wins}</b></div><div class="stat-chip">MAPPED<b>${d.sourcesMapped}</b></div>` : '';
+};
+const countSources = (L) => L ? L.chambers.reduce((n, ch) => n + ch.sources.filter((s) => !s[2]).length, 0) : 0;
 const $ = (id) => document.getElementById(id);
 const cv = $('cv'), body = document.body;
 const view = {
@@ -17,16 +23,23 @@ const view = {
       $('overGrid').innerHTML = f ? `<div class="stat-chip">CHAMBER<b>${f.chamber}/${f.chambers}</b></div><div class="stat-chip">MAPPED<b>${f.mapped}/${f.total}</b></div><div class="stat-chip">HULL<b>${f.hull}%</b></div><div class="stat-chip">TIME<b>${f.timeLeft}s</b></div>` : '';
       $('overTip').textContent = f ? `Tip: ${f.tip}` : '';
     }
+    if (scene === 'menu') renderMenuStats();
     if (scene === 'paused' && g.L) {
       $('pauseInfo').textContent = `Level ${g.li + 1} (${g.L.name}) · Chamber ${g.ci + 1}/${g.L.chambers.length} · ${mapped(g.heat)}/${total(g.heat)} mapped · Hull ${Math.round(g.hull)}%`;
     }
     if (scene === 'levelDone') {
+      if (g.L) stats.recordLevel(g.li, g.score, g.time, countSources(g.L));
       $('sum').textContent = g.summary;
       const d = g.doneInfo;
       $('doneGrid').innerHTML = d ? `<div class="stat-chip">SPEED<b>+${d.speed}</b></div><div class="stat-chip">ACCURACY<b>+${d.accBonus} (${d.accPct}%)</b></div><div class="stat-chip">HULL<b>+${d.hullBonus}</b></div><div class="stat-chip">SCORE<b>${g.score}</b></div>` : '';
       $('autoBar').style.width = '100%';
     }
-    if (scene === 'win') $('wsum').textContent = `${g.summary} · Final score ${g.score}`;
+    if (scene === 'win') {
+      if (g.L) stats.recordLevel(g.li, g.score, g.time, countSources(g.L));
+      const isBest = stats.recordWin(g.score), d = stats.data;
+      $('wsum').textContent = `${g.summary} · Final score ${g.score}${isBest ? ' · NEW BEST!' : ''}`;
+      $('winStats').innerHTML = `<div class="stat-chip">BEST<b>${d.bestScore}</b></div><div class="stat-chip">RUNS<b>${d.runs}</b></div><div class="stat-chip">WINS<b>${d.wins}</b></div><div class="stat-chip">MAPPED<b>${d.sourcesMapped}</b></div>`;
+    }
     const f = document.querySelector(`#${scene} button`); if (f) f.focus(); else if (scene === 'playing') cv.focus();
   },
   hud(g) {
@@ -51,9 +64,12 @@ const game = new Game(view, createInput(cv, document, { pause: () => game.pause(
 syncMute();
 const on = (id, fn) => $(id).addEventListener('click', fn);
 on('mbtn', toggleMute);
-on('start', () => game.start()); on('again', () => game.restart()); on('again2', () => game.restart());
+on('start', () => { stats.startRun(); game.start(); }); on('again', () => { stats.startRun(); game.restart(); }); on('again2', () => { stats.startRun(); game.restart(); });
+on('rbtn', () => { stats.startRun(); game.restart(); });
+on('pRestart', () => { stats.startRun(); game.restart(); });
 on('cont', () => game.next()); on('resume', () => game.pause()); on('pbtn', () => game.pause());
-on('rbtn', () => game.restart()); on('lbtn', () => game.resetLevel()); on('retry', () => game.resetLevel());
-on('pReset', () => game.resetLevel()); on('pRestart', () => game.restart());
+on('lbtn', () => game.resetLevel()); on('retry', () => game.resetLevel());
+on('pReset', () => game.resetLevel());
+renderMenuStats();
 ['m1', 'm2', 'm3'].forEach((i) => on(i, () => game.menu()));
 game.run(createRenderer(cv));

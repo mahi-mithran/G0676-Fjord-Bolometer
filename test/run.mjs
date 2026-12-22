@@ -6,6 +6,7 @@ import { updateFric, newFric, fricStatus, driftIntensity } from '../src/friction
 import { warnProgress, updateBergs, chamberHazards } from '../src/icebergs.js';
 import { createAudio } from '../src/audio.js';
 import { createSnowField, sampleSnow } from '../src/renderer.js';
+import { createStats } from '../src/stats.js';
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 const mk = () => { let seed = 7; const rng = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const v = { scenes: [], show(s) { this.scenes.push(s); }, hud() {} }; const inp = { read: () => ({ dx: 0, dy: 0, rot: 0, scan: false, aimTo: null }) };
@@ -136,5 +137,12 @@ function solveChamber(g, log) {
   ok(m1 === true && m2 === false && sfxLog.includes('reveal') && sfxLog.includes('over'), 'audio mute toggles safely and game emits sfx events');
   const sf = createSnowField(20), sCalm = sampleSnow(sf, 12, true), sMove = sampleSnow(sf, 12, false);
   ok(sCalm.every((p, i) => p.x === sf[i].x && p.y === sf[i].y) && sMove.every((p) => p.x >= 0 && p.x < W && p.y >= 0 && p.y < H), 'ambient snow stays in bounds and freezes in reduced motion');
+  const mem = new Map(), stStore = { getItem: (k) => mem.get(k) ?? null, setItem: (k, v) => mem.set(k, v) };
+  const st = createStats(stStore); st.startRun(); st.recordLevel(0, 1200, 90, 2); const nb = st.recordWin(4500);
+  const st2 = createStats(stStore);
+  ok(nb && st2.data.bestScore === 4500 && st2.data.runs === 1 && st2.data.wins === 1 && st2.data.sourcesMapped === 2, 'persistent stats save and reload best scores accurately');
+  const broken = createStats({ getItem() { throw new Error('blocked'); }, setItem() { throw new Error('blocked'); } });
+  broken.startRun(); broken.recordWin(500);
+  ok(broken.data.bestScore === 500 && broken.data.wins === 1, 'stats gracefully fall back when storage throws');
 }
 console.log(fails ? `${fails} FAILED` : 'ALL PASSED'); process.exit(fails ? 1 : 0);
