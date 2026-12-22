@@ -4,6 +4,7 @@ export const newHeat = (ch) => ch.sources.map(([x, y, d]) => ({ x, y, decoy: !!d
 export const mapped = (h) => h.filter((s) => !s.decoy && s.rev).length;
 export const total = (h) => h.filter((s) => !s.decoy).length;
 export const done = (h) => mapped(h) === total(h);
+export const chargePct = (s) => Math.max(0, Math.min(100, Math.round((s?.c || 0) * 100)));
 const inWall = (x, y, ws) => ws.some(([a, b, w, hh]) => x >= a && x <= a + w && y >= b && y <= b + hh);
 /** Traces the sensor ray from rig along ang up to max px, stopping at walls or bounds. */
 export function rayEnd(r, walls = [], max = RANGE, ang = r.ang) {

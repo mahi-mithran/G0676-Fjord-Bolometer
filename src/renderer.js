@@ -74,7 +74,23 @@ export function createRenderer(cv) {
     g.save(); g.translate(r.x, r.y); g.rotate(r.ang);
     g.fillStyle = '#dff3ff'; g.strokeStyle = T.glow; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 14, 0, 7); g.fill(); g.stroke();
     g.fillStyle = T.glow; g.fillRect(4, -3, 22, 6); g.restore();
-    if (s.tgt) { g.strokeStyle = '#ffb070'; g.lineWidth = 4; g.beginPath(); g.arc(s.tgt.x, s.tgt.y, 22, -1.57, -1.57 + 6.283 * s.tgt.c); g.stroke(); }
+    for (const q of s.heat) if (!q.rev && q.c > 0.01 && q !== s.tgt) {
+      g.save(); g.strokeStyle = 'rgba(255,176,112,0.45)'; g.lineWidth = 2.5;
+      g.beginPath(); g.arc(q.x, q.y, 18, -1.57, -1.57 + 6.283 * Math.min(1, q.c)); g.stroke(); g.restore();
+    }
+    if (s.tgt) {
+      const p = Math.min(1, s.tgt.c), glowR = 8 + p * 18, pulse = calm ? 1 : 0.92 + 0.1 * Math.sin(c * 22);
+      g.save();
+      const cg = g.createRadialGradient(s.tgt.x, s.tgt.y, 0, s.tgt.x, s.tgt.y, glowR * pulse);
+      cg.addColorStop(0, `rgba(255,230,150,${0.25 + p * 0.55})`); cg.addColorStop(1, 'rgba(255,140,40,0)');
+      g.fillStyle = cg; g.beginPath(); g.arc(s.tgt.x, s.tgt.y, glowR * pulse, 0, 7); g.fill();
+      g.strokeStyle = 'rgba(255,255,255,0.22)'; g.lineWidth = 4; g.beginPath(); g.arc(s.tgt.x, s.tgt.y, 23, 0, 7); g.stroke();
+      g.strokeStyle = p > 0.75 ? '#ffe08a' : '#ffb070'; g.lineWidth = 4;
+      g.beginPath(); g.arc(s.tgt.x, s.tgt.y, 23, -1.57, -1.57 + 6.283 * p); g.stroke();
+      g.font = 'bold 11px system-ui,sans-serif'; g.textAlign = 'center'; g.fillStyle = '#fff3d6';
+      g.fillText(`${Math.round(p * 100)}%`, s.tgt.x, s.tgt.y + 38);
+      g.restore();
+    }
     for (const p of s.fx.p) { g.globalAlpha = Math.min(1, p.l * 2); g.fillStyle = p.c; g.fillRect(p.x - 2, p.y - 2, 4, 4); } g.globalAlpha = 1;
     g.font = 'bold 16px system-ui,sans-serif'; g.textAlign = 'center';
     for (const t of s.fx.txt) { g.globalAlpha = Math.min(1, t.l); g.fillStyle = t.c; g.fillText(t.t, t.x, t.y); } g.globalAlpha = 1; g.restore();

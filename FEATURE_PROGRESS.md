@@ -8,8 +8,8 @@ Test runner: `test/run.mjs` executed via headless Chrome ES module harness (Node
 |---|---|---|---|---|---|
 | 01 | Sensor aim indicator | `feat(01/25): add sensor aim indicator` | Done | 38/38 PASS | Commit `51e8bfe`. Added `rayEnd` raycast helper in `src/heat.js`, dashed aim sightline and crosshair reticle in `src/renderer.js`, and 3 raycast tests in `test/run.mjs`. |
 | 02 | Smooth sensor rotation | `feat(02/25): improve sensor rotation` | Done | 40/40 PASS | Commit `f8a3165`. Shortest-arc `aimTo` interpolation and eased `angV` damping for Q/E rotation in `src/rig.js`; 2 rotation regression tests. |
-| 03 | Scan beam animation | `feat(03/25): add scan beam animation` | Done | 41/41 PASS | Added wall-clipped `beamPolygon` in `src/heat.js`, animated radial gradient beam cone and travelling sweep waves in `src/renderer.js` (reduced-motion safe); 1 regression test. |
-| 04 | Scan charge feedback | `feat(04/25): add scan charge feedback` | Pending | — | — |
+| 03 | Scan beam animation | `feat(03/25): add scan beam animation` | Done | 41/41 PASS | Commit `0685f42`. Added wall-clipped `beamPolygon` in `src/heat.js`, animated radial gradient beam cone and travelling sweep waves in `src/renderer.js` (reduced-motion safe); 1 regression test. |
+| 04 | Scan charge feedback | `feat(04/25): add scan charge feedback` | Done | 42/42 PASS | Added `chargePct` helper, pulsing thermal core, segmented charge ring, percentage readout, and decaying partial charge arcs in `src/renderer.js`; 1 regression test. |
 | 05 | Heat source reveal animation | `feat(05/25): improve heat source reveal` | Pending | — | — |
 | 06 | Heat detection indicator | `feat(06/25): add heat detection indicator` | Pending | — | — |
 | 07 | Scan completion effects | `feat(07/25): add scan completion effects` | Pending | — | — |
