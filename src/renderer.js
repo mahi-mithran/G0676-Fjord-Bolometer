@@ -16,15 +16,27 @@ export function createRenderer(cv) {
     g.fillStyle = 'rgba(207,232,243,.22)'; for (const [x, y, w, h] of s.ch.walls || []) g.fillRect(x, y, w, h);
     const ok = done(s.heat); g.lineWidth = 2; g.fillStyle = ok ? 'rgba(90,255,150,.4)' : 'rgba(255,90,90,.25)'; g.beginPath(); g.arc(GATE.x, GATE.y, GATE.r, 0, 7); g.fill();
     g.strokeStyle = ok ? '#7fff9f' : '#ff6a6a'; g.stroke();
-    for (const q of s.heat) if (q.rev) { const gr = g.createRadialGradient(q.x, q.y, 0, q.x, q.y, 80);
-      if (q.decoy) { gr.addColorStop(0, 'rgba(110,150,190,.6)'); gr.addColorStop(1, 'rgba(60,90,140,0)'); }
-      else { gr.addColorStop(0, 'rgba(255,240,160,.95)'); gr.addColorStop(0.35, 'rgba(255,140,40,.7)'); gr.addColorStop(0.7, 'rgba(60,120,255,.35)'); gr.addColorStop(1, 'rgba(30,60,200,0)'); }
-      g.fillStyle = gr; g.fillRect(q.x - 80, q.y - 80, 160, 160); }
+    for (const q of s.heat) if (q.rev) {
+      const k = 1 - Math.pow(1 - (q.revT ?? 1), 3), rad = 24 + 56 * k;
+      const gr = g.createRadialGradient(q.x, q.y, 0, q.x, q.y, rad);
+      if (q.decoy) { gr.addColorStop(0, `rgba(130,170,210,${0.62 * k})`); gr.addColorStop(1, 'rgba(60,90,140,0)'); }
+      else { gr.addColorStop(0, `rgba(255,244,175,${0.98 * k})`); gr.addColorStop(0.35, `rgba(255,140,40,${0.72 * k})`); gr.addColorStop(0.7, `rgba(60,120,255,${0.36 * k})`); gr.addColorStop(1, 'rgba(30,60,200,0)'); }
+      g.fillStyle = gr; g.fillRect(q.x - rad, q.y - rad, rad * 2, rad * 2);
+      g.save();
+      if (q.decoy) {
+        g.strokeStyle = 'rgba(155,190,220,0.85)'; g.lineWidth = 2; g.setLineDash([4, 3]);
+        g.beginPath(); g.arc(q.x, q.y, 10 * k + 3, 0, 7); g.stroke();
+      } else {
+        const coreR = (calm ? 7 : 6.5 + Math.sin(c * 4 + q.x) * 1.4) * Math.max(0.2, k);
+        g.fillStyle = '#fff8dc'; g.beginPath(); g.arc(q.x, q.y, coreR, 0, 7); g.fill();
+      }
+      g.restore();
+    }
     for (const [x, y] of s.ch.switches || []) { g.fillStyle = '#9fe'; g.beginPath(); g.moveTo(x, y - 14); g.lineTo(x + 14, y); g.lineTo(x, y + 14); g.lineTo(x - 14, y); g.fill(); }
     mg.globalCompositeOperation = 'source-over'; mg.clearRect(0, 0, 800, 500); mg.fillStyle = 'rgba(1,3,10,.93)'; mg.fillRect(0, 0, 800, 500);
     mg.globalCompositeOperation = 'destination-out';
     const hole = (x, y, r) => { const q = mg.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, 'rgba(0,0,0,1)'); q.addColorStop(1, 'rgba(0,0,0,0)'); mg.fillStyle = q; mg.fillRect(x - r, y - r, 2 * r, 2 * r); };
-    hole(s.rig.x, s.rig.y, 110); for (const q of s.heat) if (q.rev) hole(q.x, q.y, 90); hole(GATE.x, GATE.y, 60);
+    hole(s.rig.x, s.rig.y, 110); for (const q of s.heat) if (q.rev) { const k = 1 - Math.pow(1 - (q.revT ?? 1), 3); hole(q.x, q.y, 28 + 62 * k); } hole(GATE.x, GATE.y, 60);
     g.drawImage(m, 0, 0);
     g.strokeStyle = 'rgba(207,232,243,.35)'; for (const [x, y, w, h] of s.ch.walls || []) g.strokeRect(x, y, w, h);
     g.strokeStyle = zero ? '#7fe8ff' : '#ffb25a'; g.lineWidth = 5; g.strokeRect(2, 2, 796, 496);

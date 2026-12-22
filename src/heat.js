@@ -1,6 +1,6 @@
 export const RANGE = 300, SCAN_TIME = 0.8;
 const W = 800, H = 500;
-export const newHeat = (ch) => ch.sources.map(([x, y, d]) => ({ x, y, decoy: !!d, rev: false, c: 0 }));
+export const newHeat = (ch) => ch.sources.map(([x, y, d]) => ({ x, y, decoy: !!d, rev: false, c: 0, revT: 0 }));
 export const mapped = (h) => h.filter((s) => !s.decoy && s.rev).length;
 export const total = (h) => h.filter((s) => !s.decoy).length;
 export const done = (h) => mapped(h) === total(h);
@@ -37,7 +37,7 @@ export function canSee(r, s, walls = []) {
 export function scanStep(h, r, dt, walls, st) {
   const ev = []; let tgt = null, best = 1e9;
   for (const s of h) {
-    if (s.rev) continue;
+    if (s.rev) { s.revT = Math.min(1, (s.revT ?? 1) + dt * 2.2); continue; }
     const d = Math.hypot(s.x - r.x, s.y - r.y);
     let da = Math.atan2(s.y - r.y, s.x - r.x) - r.ang; da = Math.abs(Math.atan2(Math.sin(da), Math.cos(da)));
     if (d < RANGE && da < 0.1 + 18 / Math.max(d, 1) && canSee(r, s, walls) && d < best) { best = d; tgt = s; }

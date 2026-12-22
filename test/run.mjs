@@ -67,6 +67,8 @@ function solveChamber(g, log) {
   const { g } = mk(); g.start(); const s = g.heat[0]; g.rig.x = s.x - 150; g.rig.y = s.y; g.rig.ang = 0;
   for (let i = 0; i < 20; i++) g.step(1 / 60, { ...idle, scan: true }); ok(!s.rev, 'partial hold does not reveal');
   for (let i = 0; i < 60; i++) g.step(1 / 60, { ...idle, scan: true }); ok(s.rev, 'held scan reveals source');
+  ok(s.revT > 0 && s.revT <= 1, 'reveal animation progresses after reveal');
+  for (let i = 0; i < 40; i++) g.step(1 / 60, idle); ok(s.revT === 1, 'reveal animation completes at 1');
   ok(!done(g.heat), 'exit locked with sources remaining'); g.heat.forEach((x) => (x.rev = true)); ok(done(g.heat), 'all mapped unlocks exit');
   const rw = rayEnd({ x: 100, y: 250, ang: 0 }, [[200, 200, 24, 100]], RANGE);
   ok(rw.blocked && rw.x <= 200 && rw.dist < RANGE, 'sensor aim ray stops at wall');
