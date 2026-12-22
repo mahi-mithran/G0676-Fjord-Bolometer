@@ -1,6 +1,7 @@
 import { GATE } from './game.js';
 import { done, RANGE, RANGE_TICKS, rayEnd, beamPolygon } from './heat.js';
 import { fricStatus, driftIntensity } from './friction.js';
+import { warnProgress } from './icebergs.js';
 export function createRenderer(cv) {
   const g = cv.getContext('2d'), m = document.createElement('canvas'); m.width = 800; m.height = 500; const mg = m.getContext('2d');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -50,7 +51,23 @@ export function createRenderer(cv) {
       g.fillStyle = fs.soon ? '#ffffff' : borderCol; g.fillRect(280, 7, 240 * rem, 6);
     }
     for (const b of s.bergs.list) {
-      if (b.wt > 0) { g.globalAlpha = 0.3 + 0.3 * Math.sin(c * 12); g.fillStyle = '#ff6a4a'; g.beginPath(); g.ellipse(b.x, 490, b.r * 1.4, 8, 0, 0, 7); g.fill(); g.fillRect(b.x - 2, 0, 4, 26); g.globalAlpha = 1; }
+      if (b.wt > 0) {
+        const wp = warnProgress(b, s.L), urgent = wp > 0.65;
+        const pulse = calm ? 0.55 : 0.35 + 0.45 * Math.abs(Math.sin(c * (urgent ? 16 : 8)));
+        g.save();
+        g.fillStyle = urgent ? `rgba(255,90,65,${0.09 + wp * 0.1})` : `rgba(255,120,85,${0.06 + wp * 0.06})`;
+        g.fillRect(b.x - b.r, 0, b.r * 2, 500);
+        g.strokeStyle = urgent ? '#ff5a45' : '#ff8a6a'; g.globalAlpha = pulse * 0.6; g.lineWidth = 1.5; g.setLineDash([6, 8]);
+        g.beginPath(); g.moveTo(b.x - b.r, 0); g.lineTo(b.x - b.r, 490); g.moveTo(b.x + b.r, 0); g.lineTo(b.x + b.r, 490); g.stroke();
+        g.setLineDash([]);
+        g.globalAlpha = Math.max(0.4, pulse); g.fillStyle = urgent ? '#ff5a45' : '#ff8a6a';
+        g.beginPath(); g.ellipse(b.x, 490, b.r * 1.4, 8, 0, 0, 7); g.fill();
+        g.beginPath(); g.arc(b.x, 22, 13, 0, 7); g.fillStyle = 'rgba(20,5,5,0.75)'; g.fill();
+        g.strokeStyle = urgent ? '#ff6a52' : '#ffaa7a'; g.lineWidth = 3;
+        g.beginPath(); g.arc(b.x, 22, 13, -1.57, -1.57 + 6.283 * wp); g.stroke();
+        g.fillStyle = '#fff'; g.font = 'bold 12px system-ui,sans-serif'; g.textAlign = 'center'; g.fillText('▼', b.x, 26);
+        g.restore();
+      }
       else { g.fillStyle = '#e8f6ff'; g.beginPath(); for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283, r = b.r * (0.8 + 0.25 * ((i * 7) % 3) / 2); g.lineTo(b.x + Math.cos(a) * r, b.y + Math.sin(a) * r); } g.fill(); }
     }
     const r = s.rig, walls = s.ch.walls || [], aim = rayEnd(r, walls, RANGE);

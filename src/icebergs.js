@@ -1,4 +1,9 @@
 export const newBergs = (L) => ({ list: [], blocked: 0, t: L.bergs ? L.bergs.first : 0 });
+/** Returns 0..1 warning countdown progress for a pending calving iceberg. */
+export function warnProgress(b, L) {
+  const total = L?.bergs?.warn || 1;
+  return Math.max(0, Math.min(1, 1 - Math.max(0, b.wt) / total));
+}
 /** rush doubles the calving rate (final collapse chamber). Returns events. */
 export function updateBergs(b, L, rig, dt, rush, rng) {
   const ev = [], c = L.bergs; if (!c) return ev;
