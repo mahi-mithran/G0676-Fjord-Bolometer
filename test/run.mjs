@@ -55,6 +55,13 @@ function solveChamber(g, log) {
   const f = newFric({ fric: 'alt' }); let flips = 0; for (let i = 0; i < 100 * 60; i++) if (updateFric(f, { fric: 'alt', period: 9 }, 1 / 60)) flips++;
   ok(flips === 11, `friction alternates every 9s (${flips} flips in 100s)`);
   const w = newRig(100, 250); w.vx = 400; for (let i = 0; i < 30; i++) updateRig(w, idle, 'zero', 1 / 60, [[200, 200, 24, 100]]); ok(w.x < 200, 'rig cannot pass through wall');
+  const sr = newRig(400, 250); sr.ang = 3.0;
+  updateRig(sr, { ...idle, aimTo: { x: 300, y: 236 } }, 'high', 1 / 60);
+  ok(sr.ang > 3.0 || sr.ang < -2.9, 'sensor aim rotates via shortest arc across PI seam');
+  const qr = newRig(400, 250); updateRig(qr, { ...idle, rot: 1 }, 'high', 1 / 60);
+  const v1 = qr.angV; for (let i = 0; i < 20; i++) updateRig(qr, { ...idle, rot: 1 }, 'high', 1 / 60);
+  const v2 = qr.angV; for (let i = 0; i < 30; i++) updateRig(qr, idle, 'high', 1 / 60);
+  ok(v1 > 0 && v2 > v1 && Math.abs(qr.angV) < 0.05, 'Q/E rotation eases smoothly and damps on release');
 }
 { // scan
   const { g } = mk(); g.start(); const s = g.heat[0]; g.rig.x = s.x - 150; g.rig.y = s.y; g.rig.ang = 0;

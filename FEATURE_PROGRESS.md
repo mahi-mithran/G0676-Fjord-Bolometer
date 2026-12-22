@@ -6,8 +6,8 @@ Test runner: `test/run.mjs` executed via headless Chrome ES module harness (Node
 
 | # | Feature | Commit Message | Status | Tests | Notes |
 |---|---|---|---|---|---|
-| 01 | Sensor aim indicator | `feat(01/25): add sensor aim indicator` | Done | 38/38 PASS | Added `rayEnd` raycast helper in `src/heat.js`, dashed aim sightline and crosshair reticle in `src/renderer.js`, and 3 raycast tests in `test/run.mjs`. |
-| 02 | Smooth sensor rotation | `feat(02/25): improve sensor rotation` | Pending | — | — |
+| 01 | Sensor aim indicator | `feat(01/25): add sensor aim indicator` | Done | 38/38 PASS | Commit `51e8bfe`. Added `rayEnd` raycast helper in `src/heat.js`, dashed aim sightline and crosshair reticle in `src/renderer.js`, and 3 raycast tests in `test/run.mjs`. |
+| 02 | Smooth sensor rotation | `feat(02/25): improve sensor rotation` | Done | 40/40 PASS | Shortest-arc `aimTo` interpolation and eased `angV` damping for Q/E rotation in `src/rig.js`; 2 rotation regression tests. |
 | 03 | Scan beam animation | `feat(03/25): add scan beam animation` | Pending | — | — |
 | 04 | Scan charge feedback | `feat(04/25): add scan charge feedback` | Pending | — | — |
 | 05 | Heat source reveal animation | `feat(05/25): improve heat source reveal` | Pending | — | — |
