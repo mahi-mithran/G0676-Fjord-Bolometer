@@ -123,6 +123,7 @@ function solveChamber(g, log) {
   const snap = JSON.stringify([g.rig, g.fric, g.bergs, g.time, g.heat]); for (let i = 0; i < 100; i++) g.step(0.03, { ...idle, dx: 1, scan: true });
   ok(g.scene === 'paused' && snap === JSON.stringify([g.rig, g.fric, g.bergs, g.time, g.heat]), 'pause freezes rig, scan, friction timer, icebergs, clock');
   g.pause(); ok(g.scene === 'playing', 'resume'); g.score = 500; g.rig.x = 300; g.resetLevel(); ok(g.rig.x === 60 && g.li === 2 && g.hull === 100 && g.bergs.list.length === 0, 'reset level');
+  g.pause(); g.rig.x = 240; g.resetLevel(); ok(g.scene === 'playing' && g.rig.x === 60, 'reset level from paused resumes cleanly');
   g.menu(); ok(g.scene === 'menu' && g.L === null, 'return to menu');
 }
 console.log(fails ? `${fails} FAILED` : 'ALL PASSED'); process.exit(fails ? 1 : 0);

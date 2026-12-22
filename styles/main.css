@@ -28,6 +28,8 @@ h1{font-size:clamp(26px,7vw,54px);margin:0;letter-spacing:.12em;text-transform:u
 .auto-wrap{width:180px;height:4px;border-radius:99px;background:#ffffff22;overflow:hidden}
 #autoBar{display:block;height:100%;width:100%;background:var(--acc);transition:width .1s linear}
 .row-btns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.tip{max-width:460px;font-size:13px;line-height:1.45;color:#ffd8cc}
+.ctrl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px 14px;text-align:left;width:100%;max-width:540px}
+.ctrl-grid b{color:var(--acc)}
 #touch{display:none;justify-content:space-between;padding:10px}.pad{display:grid;grid-template:repeat(2,52px)/repeat(3,52px);gap:4px}
 .pad [data-act=up]{grid-column:2}.pad [data-act=left]{grid-row:2;grid-column:1}.pad [data-act=down]{grid-row:2;grid-column:2}.pad [data-act=right]{grid-row:2;grid-column:3}
 .scan{width:96px;height:96px;border-radius:50%;font-weight:700}.pad button,.scan{touch-action:none}

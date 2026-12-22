@@ -14,6 +14,9 @@ const view = {
       $('overGrid').innerHTML = f ? `<div class="stat-chip">CHAMBER<b>${f.chamber}/${f.chambers}</b></div><div class="stat-chip">MAPPED<b>${f.mapped}/${f.total}</b></div><div class="stat-chip">HULL<b>${f.hull}%</b></div><div class="stat-chip">TIME<b>${f.timeLeft}s</b></div>` : '';
       $('overTip').textContent = f ? `Tip: ${f.tip}` : '';
     }
+    if (scene === 'paused' && g.L) {
+      $('pauseInfo').textContent = `Level ${g.li + 1} (${g.L.name}) · Chamber ${g.ci + 1}/${g.L.chambers.length} · ${mapped(g.heat)}/${total(g.heat)} mapped · Hull ${Math.round(g.hull)}%`;
+    }
     if (scene === 'levelDone') {
       $('sum').textContent = g.summary;
       const d = g.doneInfo;
@@ -44,5 +47,6 @@ const on = (id, fn) => $(id).addEventListener('click', fn);
 on('start', () => game.start()); on('again', () => game.restart()); on('again2', () => game.restart());
 on('cont', () => game.next()); on('resume', () => game.pause()); on('pbtn', () => game.pause());
 on('rbtn', () => game.restart()); on('lbtn', () => game.resetLevel()); on('retry', () => game.resetLevel());
+on('pReset', () => game.resetLevel()); on('pRestart', () => game.restart());
 ['m1', 'm2', 'm3'].forEach((i) => on(i, () => game.menu()));
 game.run(createRenderer(cv));

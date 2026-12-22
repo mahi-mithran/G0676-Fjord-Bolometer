@@ -19,7 +19,14 @@
 <section class="panel" id="menu"><h1>Fjord Bolometer</h1><p class="sub">Map the hidden heat before the glacier seals the channel.</p>
 <button id="start" class="big">Start</button>
 <div class="card"><b>Controls</b><br>WASD / Arrows – thrust · Q / E – rotate sensor · Mouse – aim, hold to scan · Space – scan<br>R – reset level · Esc – pause · Touch: pad, SCAN button, drag to aim</div></section>
-<section class="panel" id="paused"><h2>Paused</h2><button id="resume" class="big">Resume</button><button id="m1">Menu</button></section>
+<section class="panel" id="paused"><h2>Paused</h2><p id="pauseInfo" class="sub"></p><div class="card ctrl-grid">
+  <div><b>Move</b><br>WASD / Arrows</div>
+  <div><b>Aim Sensor</b><br>Mouse or Q / E</div>
+  <div><b>Scan Heat</b><br>Hold Space / Click</div>
+  <div><b>Pause / Resume</b><br>Esc or P</div>
+  <div><b>Reset Level</b><br>R key</div>
+  <div><b>Legend</b><br>SW = flip friction · Blue = decoy</div>
+</div><div class="row-btns"><button id="resume" class="big">Resume</button><button id="pReset">Reset Level</button><button id="pRestart">Restart</button><button id="m1">Menu</button></div></section>
 <section class="panel" id="levelDone"><h2>Level complete</h2><p id="sum"></p><div id="doneGrid" class="stats-grid"></div><button id="cont" class="big">Continue</button><div class="auto-wrap"><i id="autoBar"></i></div><p class="sub">Advancing automatically…</p></section>
 <section class="panel" id="over"><h2>Game over</h2><p id="reason"></p><div id="overGrid" class="stats-grid"></div><p id="overTip" class="sub tip"></p><div class="row-btns"><button id="retry" class="big">Retry level</button><button id="again">Restart</button><button id="m2">Menu</button></div></section>
 <section class="panel" id="win"><h2>The fjord is mapped!</h2><p id="wsum"></p><button id="again2" class="big">Play again</button><button id="m3">Menu</button></section>
