@@ -2,18 +2,69 @@ import { GATE, getHint } from './game.js';
 import { done, RANGE, RANGE_TICKS, rayEnd, beamPolygon } from './heat.js';
 import { fricStatus, driftIntensity } from './friction.js';
 import { warnProgress, chamberHazards } from './icebergs.js';
+/** Generates deterministic drifting frost/snow motes for ambient fjord atmosphere. */
+export function createSnowField(count = 42) {
+  return Array.from({ length: count }, (_, i) => ({
+    x: (i * 197 + 43) % 800,
+    y: (i * 131 + 17) % 500,
+    vx: 6 + (i % 5) * 4,
+    vy: 14 + (i % 7) * 5,
+    r: 0.9 + (i % 3) * 0.55,
+    a: 0.16 + (i % 4) * 0.08,
+  }));
+}
+export function sampleSnow(field, clock, calm = false) {
+  const t = calm ? 0 : clock;
+  return field.map((m) => ({ x: (m.x + t * m.vx) % 800, y: (m.y + t * m.vy) % 500, r: m.r, a: m.a }));
+}
 export function createRenderer(cv) {
   const g = cv.getContext('2d'), m = document.createElement('canvas'); m.width = 800; m.height = 500; const mg = m.getContext('2d');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const snow = createSnowField(42);
+  const drawRidges = (col, baseY, amp, freq, phase) => {
+    g.fillStyle = col; g.beginPath(); g.moveTo(-20, 520);
+    for (let x = -20; x <= 820; x += 40) {
+      const y = baseY - Math.abs(Math.sin(x * freq + phase)) * amp - Math.sin(x * freq * 2.1 + phase * 1.7) * (amp * 0.25);
+      g.lineTo(x, y);
+    }
+    g.lineTo(820, 520); g.closePath(); g.fill();
+  };
   return (s) => {
     g.save(); g.clearRect(0, 0, 800, 500);
-    if (!s.L) { g.fillStyle = '#050b18'; g.fillRect(0, 0, 800, 500); g.restore(); return; }
+    if (!s.L) {
+      const mbg = g.createLinearGradient(0, 0, 0, 500); mbg.addColorStop(0, '#04091b'); mbg.addColorStop(1, '#0b1e44');
+      g.fillStyle = mbg; g.fillRect(0, 0, 800, 500);
+      for (let i = 0; i < 3; i++) {
+        g.fillStyle = '#3b6cff'; g.globalAlpha = 0.09; g.beginPath(); g.moveTo(0, 0);
+        for (let x = 0; x <= 800; x += 40) g.lineTo(x, 70 + i * 45 + Math.sin(x / 120 + (calm ? 0 : s.clock * 0.3) + i * 2) * 28);
+        g.lineTo(800, 0); g.fill();
+      }
+      g.globalAlpha = 1;
+      drawRidges('rgba(12,24,52,0.55)', 390, 95, 0.006, 0.5);
+      drawRidges('rgba(6,14,32,0.75)', 430, 58, 0.009, 2.2);
+      for (const p of sampleSnow(snow, s.clock, calm)) { g.globalAlpha = p.a; g.fillStyle = '#dff3ff'; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill(); }
+      g.globalAlpha = 1; g.restore(); return;
+    }
     const T = s.L.theme, zero = s.fric.mode === 'zero', c = s.clock;
     if (!calm && s.fx.shake) g.translate((Math.random() - 0.5) * s.fx.shake, (Math.random() - 0.5) * s.fx.shake);
     const bg = g.createLinearGradient(0, 0, 0, 500); bg.addColorStop(0, T.bg[0]); bg.addColorStop(1, T.bg[1]); g.fillStyle = bg; g.fillRect(-20, -20, 840, 540);
     for (let i = 0; i < 3; i++) { g.fillStyle = T.aur; g.globalAlpha = 0.1; g.beginPath(); g.moveTo(0, 0);
       for (let x = 0; x <= 800; x += 40) g.lineTo(x, 60 + i * 50 + Math.sin(x / 120 + c * 0.4 + i * 2) * 30); g.lineTo(800, 0); g.fill(); }
     g.globalAlpha = 1;
+    g.fillStyle = 'rgba(235,248,255,0.45)';
+    for (let i = 0; i < 36; i++) {
+      const sx = (i * 173 + 29) % 800, sy = (i * 67 + 11) % 210;
+      const tw = calm ? 0.55 : 0.35 + 0.45 * Math.sin(c * 1.4 + i * 2.3);
+      g.globalAlpha = Math.max(0.12, tw * 0.7); g.fillRect(sx, sy, 1.6, 1.6);
+    }
+    g.globalAlpha = 1;
+    drawRidges('rgba(0,0,0,0.2)', 385, 92, 0.0065, s.li * 1.3 + 0.4);
+    drawRidges('rgba(0,0,0,0.32)', 430, 54, 0.01, s.li * 0.9 + 2.1);
+    g.strokeStyle = 'rgba(180,225,255,0.12)'; g.lineWidth = 1;
+    for (let i = 0; i < 5; i++) {
+      const wy = 456 + i * 9, shift = calm ? 0 : Math.sin(c * 1.1 + i * 1.7) * 18;
+      g.beginPath(); g.moveTo(40 + shift, wy); g.lineTo(760 + shift, wy); g.stroke();
+    }
     if (zero) { g.fillStyle = '#fff'; for (let i = 0; i < 50; i++) g.fillRect((i * 97) % 800, (i * 53) % 500, 1.5, 1.5); }
     g.fillStyle = 'rgba(207,232,243,.22)'; for (const [x, y, w, h] of s.ch.walls || []) g.fillRect(x, y, w, h);
     const ok = done(s.heat);
@@ -261,6 +312,8 @@ export function createRenderer(cv) {
       g.save(); g.globalAlpha = Math.max(0, (1 - k) * 0.85); g.strokeStyle = q.c; g.lineWidth = q.lw * (1 - k * 0.5);
       g.beginPath(); g.arc(q.x, q.y, rad, 0, 7); g.stroke(); g.restore();
     }
+    for (const p of sampleSnow(snow, c, calm)) { g.globalAlpha = p.a; g.fillStyle = '#e6f6ff'; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill(); }
+    g.globalAlpha = 1;
     for (const p of s.fx.p) { g.globalAlpha = Math.min(1, p.l * 2); g.fillStyle = p.c; g.fillRect(p.x - 2, p.y - 2, 4, 4); } g.globalAlpha = 1;
     g.font = 'bold 16px system-ui,sans-serif'; g.textAlign = 'center';
     for (const t of s.fx.txt) { g.globalAlpha = Math.min(1, t.l); g.fillStyle = t.c; g.fillText(t.t, t.x, t.y); } g.globalAlpha = 1;

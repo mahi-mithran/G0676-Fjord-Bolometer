@@ -5,6 +5,7 @@ import { canSee, done, rayEnd, beamPolygon, chargePct, heatSignal, RANGE, RANGE_
 import { updateFric, newFric, fricStatus, driftIntensity } from '../src/friction.js';
 import { warnProgress, updateBergs, chamberHazards } from '../src/icebergs.js';
 import { createAudio } from '../src/audio.js';
+import { createSnowField, sampleSnow } from '../src/renderer.js';
 let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) fails++; };
 const mk = () => { let seed = 7; const rng = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
   const v = { scenes: [], show(s) { this.scenes.push(s); }, hud() {} }; const inp = { read: () => ({ dx: 0, dy: 0, rot: 0, scan: false, aimTo: null }) };
@@ -133,5 +134,7 @@ function solveChamber(g, log) {
   for (let i = 0; i < 60; i++) sg.step(1 / 60, { ...idle, scan: true });
   sg.over('Time ran out');
   ok(m1 === true && m2 === false && sfxLog.includes('reveal') && sfxLog.includes('over'), 'audio mute toggles safely and game emits sfx events');
+  const sf = createSnowField(20), sCalm = sampleSnow(sf, 12, true), sMove = sampleSnow(sf, 12, false);
+  ok(sCalm.every((p, i) => p.x === sf[i].x && p.y === sf[i].y) && sMove.every((p) => p.x >= 0 && p.x < W && p.y >= 0 && p.y < H), 'ambient snow stays in bounds and freezes in reduced motion');
 }
 console.log(fails ? `${fails} FAILED` : 'ALL PASSED'); process.exit(fails ? 1 : 0);
