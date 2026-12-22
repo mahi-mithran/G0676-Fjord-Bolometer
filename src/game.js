@@ -8,22 +8,22 @@ export class Game {
   /** view: {show(scene, game), hud(game)}; input: {read()}; rng: () => [0,1) */
   constructor(view, input, rng = Math.random) {
     Object.assign(this, { view, input, rng, scene: 'menu', raf: 0, last: 0, li: 0, ci: 0, score: 0, base: 0, clock: 0, reason: '', auto: 0, summary: '' });
-    this.fx = { p: [], txt: [], rings: [], shake: 0 }; this.L = null; this.ch = null; this.cool = 0;
+    this.fx = { p: [], txt: [], rings: [], wake: [], shake: 0 }; this.L = null; this.ch = null; this.cool = 0;
     this.show('menu');
   }
   show(s) { this.scene = s; this.view.show(s, this); }
   start() { this.score = 0; this.li = 0; this.loadLevel(); }
   restart() { this.start(); }
   resetLevel() { if (!this.L) return; this.score = this.base; this.loadLevel(); }
-  menu() { this.L = null; this.fx = { p: [], txt: [], rings: [], shake: 0 }; this.show('menu'); }
+  menu() { this.L = null; this.fx = { p: [], txt: [], rings: [], wake: [], shake: 0 }; this.show('menu'); }
   loadLevel() {
     this.L = levels[this.li]; this.base = this.score; this.hull = 100; this.time = this.L.time;
     this.fric = newFric(this.L); this.bergs = newBergs(this.L); this.stats = { hit: 0, miss: 0 }; this.ci = 0;
-    this.fx = { p: [], txt: [], rings: [], shake: 0 }; this.loadChamber(); this.show('playing'); this.view.hud(this);
+    this.fx = { p: [], txt: [], rings: [], wake: [], shake: 0 }; this.loadChamber(); this.show('playing'); this.view.hud(this);
   }
   loadChamber() {
     this.ch = this.L.chambers[this.ci]; this.rig = newRig(60, 250); this.heat = newHeat(this.ch);
-    this.bergs.list = []; this.cool = 1; this.tgt = null; this.signal = heatSignal(this.heat, this.rig);
+    this.bergs.list = []; this.cool = 1; this.tgt = null; this.fx.wake = []; this.signal = heatSignal(this.heat, this.rig);
   }
   pause() { if (this.scene === 'playing') this.show('paused'); else if (this.scene === 'paused') this.show('playing'); }
   over(reason) { this.reason = reason; this.burst(this.rig.x, this.rig.y, '#ff6a5a', 40); this.fx.shake = 14; this.show('over'); }
@@ -37,6 +37,7 @@ export class Game {
     fx.p = fx.p.filter((p) => { p.x += p.vx * dt; p.y += p.vy * dt; return (p.l -= dt) > 0; });
     fx.txt = fx.txt.filter((t) => { t.y -= 24 * dt; return (t.l -= dt) > 0; }); fx.shake = Math.max(0, fx.shake - dt * 30);
     fx.rings = fx.rings.filter((q) => (q.l -= dt) > 0);
+    fx.wake = fx.wake.filter((w) => (w.l -= dt) > 0);
     if (this.scene === 'levelDone') { this.auto -= dt; if (this.auto <= 0) this.next(); return; }
     if (this.scene === 'win' && this.rng() < 0.4) this.burst(100 + this.rng() * 600, 80 + this.rng() * 300, ['#ffd34a', '#7fb0ff', '#3dffa0', '#ff7a5a'][(this.rng() * 4) | 0], 14, 200);
     if (this.scene !== 'playing') return;
@@ -44,7 +45,9 @@ export class Game {
     this.time -= dt; if (this.time <= 0) { this.time = 0; return this.over('Time ran out'); }
     if (updateFric(this.fric, L, dt)) { this.text(this.fric.mode === 'zero' ? 'ZERO FRICTION' : 'HIGH FRICTION', 400, 60, '#9fe'); fx.shake = 4; }
     if (updateRig(r, a, this.fric.mode, dt, this.ch.walls) && Math.hypot(r.vx, r.vy) > 150) this.burst(r.x, r.y, '#cfe8f3', 5, 80);
-    if (r.thrust && this.rng() < 0.6) this.burst(r.x - Math.cos(r.ang) * 12, r.y - Math.sin(r.ang) * 12, '#9fdcff', 1, 50);
+    const spd = Math.hypot(r.vx, r.vy);
+    if (spd > 28) { fx.wake.push({ x: r.x, y: r.y, l: 0.55, maxL: 0.55, r: 6 + Math.min(8, spd / 45) }); if (fx.wake.length > 36) fx.wake.shift(); }
+    if (r.thrust && this.rng() < 0.6) { const ba = r.thrustAng + Math.PI; this.burst(r.x + Math.cos(ba) * 14, r.y + Math.sin(ba) * 14, '#9fdcff', 1, 50); }
     this.cool -= dt;
     for (const [x, y] of this.ch.switches || []) if (this.cool <= 0 && Math.hypot(r.x - x, r.y - y) < 26) {
       this.cool = 1; if (L.fric === 'switch') { toggleFric(this.fric); this.text(this.fric.mode === 'zero' ? 'ZERO FRICTION' : 'HIGH FRICTION', x, y - 20, '#9fe'); this.burst(x, y, '#9fe', 18); }

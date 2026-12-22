@@ -1,7 +1,7 @@
 import { FRIC } from './friction.js';
 export const R = 14, W = 800, H = 500;
 export const norm = (a) => { a %= Math.PI * 2; return a < -Math.PI ? a + Math.PI * 2 : a > Math.PI ? a - Math.PI * 2 : a; };
-export const newRig = (x, y) => ({ x, y, vx: 0, vy: 0, ang: 0, angV: 0, scanning: false, thrust: 0 });
+export const newRig = (x, y) => ({ x, y, vx: 0, vy: 0, ang: 0, angV: 0, scanning: false, thrust: 0, thrustAng: 0 });
 /** a = {dx,dy,rot,scan,aimTo}. Returns true if a wall/bound bump happened. */
 export function updateRig(r, a, mode, dt, walls = []) {
   const f = FRIC[mode];
@@ -21,6 +21,7 @@ export function updateRig(r, a, mode, dt, walls = []) {
   r.scanning = !!a.scan;
   const dx = a.dx, dy = a.dy, l = Math.hypot(dx, dy) || 1;
   r.thrust = dx || dy ? 1 : 0;
+  if (r.thrust) r.thrustAng = Math.atan2(dy, dx);
   r.vx += (dx / l) * f.accel * dt; r.vy += (dy / l) * f.accel * dt;
   const d = Math.exp(-f.damp * dt); r.vx *= d; r.vy *= d;
   const sp = Math.hypot(r.vx, r.vy); if (sp > 420) { r.vx *= 420 / sp; r.vy *= 420 / sp; }

@@ -62,6 +62,11 @@ function solveChamber(g, log) {
   const v1 = qr.angV; for (let i = 0; i < 20; i++) updateRig(qr, { ...idle, rot: 1 }, 'high', 1 / 60);
   const v2 = qr.angV; for (let i = 0; i < 30; i++) updateRig(qr, idle, 'high', 1 / 60);
   ok(v1 > 0 && v2 > v1 && Math.abs(qr.angV) < 0.05, 'Q/E rotation eases smoothly and damps on release');
+  const mv = newRig(200, 250); updateRig(mv, { ...idle, dy: 1 }, 'high', 1 / 60);
+  ok(mv.thrust === 1 && Math.abs(mv.thrustAng - Math.PI / 2) < 0.01, 'rig thrustAng follows movement direction');
+  const { g: wg } = mk(); wg.start(); for (let i = 0; i < 10; i++) wg.step(1 / 60, { ...idle, dx: 1 });
+  ok(wg.fx.wake.length > 0, 'moving rig spawns wake trail');
+  wg.loadChamber(); ok(wg.fx.wake.length === 0, 'chamber load clears wake trail');
 }
 { // scan
   const { g } = mk(); g.start(); const s = g.heat[0]; g.rig.x = s.x - 150; g.rig.y = s.y; g.rig.ang = 0;

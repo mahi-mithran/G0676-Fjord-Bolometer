@@ -115,6 +115,24 @@ export function createRenderer(cv) {
       g.save(); g.strokeStyle = '#7fff9f'; g.globalAlpha = calm ? 0.55 : 0.45 + 0.25 * Math.sin(c * 6); g.lineWidth = 2.5;
       g.beginPath(); g.arc(r.x, r.y, 22, ga - 0.35, ga + 0.35); g.stroke(); g.restore();
     }
+    for (const w of s.fx.wake || []) {
+      const k = Math.max(0, w.l / w.maxL);
+      g.save(); g.globalAlpha = k * 0.22; g.fillStyle = zero ? '#7fe8ff' : '#9fdcff';
+      g.beginPath(); g.arc(w.x, w.y, w.r * (0.4 + 0.6 * k), 0, 7); g.fill(); g.restore();
+    }
+    const rsp = Math.hypot(r.vx, r.vy);
+    if (r.thrust) {
+      const len = (calm ? 18 : 16 + Math.sin(c * 42) * 5) + Math.min(8, rsp / 40);
+      g.save(); g.translate(r.x, r.y); g.rotate(r.thrustAng + Math.PI);
+      const pg = g.createLinearGradient(12, 0, 12 + len, 0);
+      pg.addColorStop(0, zero ? 'rgba(160,245,255,0.92)' : 'rgba(255,220,145,0.9)'); pg.addColorStop(1, 'rgba(120,210,255,0)');
+      g.fillStyle = pg; g.beginPath(); g.moveTo(12, -5.5); g.lineTo(12 + len, 0); g.lineTo(12, 5.5); g.closePath(); g.fill(); g.restore();
+    }
+    if (rsp > 40) {
+      const va = Math.atan2(r.vy, r.vx), vl = Math.min(34, 18 + rsp / 22);
+      g.save(); g.strokeStyle = 'rgba(210,240,255,0.35)'; g.lineWidth = 1.5;
+      g.beginPath(); g.moveTo(r.x + Math.cos(va) * 16, r.y + Math.sin(va) * 16); g.lineTo(r.x + Math.cos(va) * vl, r.y + Math.sin(va) * vl); g.stroke(); g.restore();
+    }
     g.save(); g.translate(r.x, r.y); g.rotate(r.ang);
     g.fillStyle = '#dff3ff'; g.strokeStyle = T.glow; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 14, 0, 7); g.fill(); g.stroke();
     g.fillStyle = T.glow; g.fillRect(4, -3, 22, 6); g.restore();

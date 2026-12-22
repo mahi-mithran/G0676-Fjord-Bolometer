@@ -13,8 +13,8 @@ Test runner: `test/run.mjs` executed via headless Chrome ES module harness (Node
 | 05 | Heat source reveal animation | `feat(05/25): improve heat source reveal` | Done | 44/44 PASS | Commit `2e08dd4`. Added `revT` bloom timer in `src/heat.js`, eased darkness cutout + glowing thermal core + distinct decoy ring in `src/renderer.js`; 2 regression tests. |
 | 06 | Heat detection indicator | `feat(06/25): add heat detection indicator` | Done | 46/46 PASS | Commit `6a9a835`. Added `heatSignal` in `src/heat.js`, wired `game.signal` in `src/game.js`, directional bolometer arc on rig (thermal for unrevealed real sources, emerald for unlocked exit); 2 regression tests. |
 | 07 | Scan completion effects | `feat(07/25): add scan completion effects` | Done | 48/48 PASS | Commit `5793466`. Added `fx.rings` shockwave system in `src/game.js` and `src/renderer.js` for source reveals, exit unlock wave, and decoy fizzle rings; 2 regression tests. |
-| 08 | Sensor range indicator | `feat(08/25): add sensor range indicator` | Done | 49/49 PASS | Added `RANGE_TICKS` in `src/heat.js` and dashed range arc/ring with perpendicular distance ticks in `src/renderer.js`; 1 regression test. |
-| 09 | Rig movement feedback | `feat(09/25): improve rig movement feedback` | Pending | — | — |
+| 08 | Sensor range indicator | `feat(08/25): add sensor range indicator` | Done | 49/49 PASS | Commit `ddfcce5`. Added `RANGE_TICKS` in `src/heat.js` and dashed range arc/ring with perpendicular distance ticks in `src/renderer.js`; 1 regression test. |
+| 09 | Rig movement feedback | `feat(09/25): improve rig movement feedback` | Done | 52/52 PASS | Added `thrustAng` in `src/rig.js`, `fx.wake` trail in `src/game.js`, directional thruster plume and velocity tick in `src/renderer.js`; 3 regression tests. |
 | 10 | Friction state indicator | `feat(10/25): add friction state indicator` | Pending | — | — |
 | 11 | Zero-friction drift feedback | `feat(11/25): improve zero friction drift feedback` | Pending | — | — |
 | 12 | Collision feedback | `feat(12/25): add collision feedback` | Pending | — | — |
