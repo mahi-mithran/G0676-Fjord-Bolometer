@@ -15,6 +15,7 @@ const $ = (id) => document.getElementById(id);
 const cv = $('cv'), body = document.body;
 const view = {
   sfx(name, mag) { audio.play(name, mag); },
+  announce(msg) { const el = $('sr'); if (el) { el.textContent = ''; el.textContent = msg; } },
   show(scene, g) {
     body.dataset.scene = scene; if (g.L) body.dataset.level = g.li + 1;
     if (scene === 'over') {

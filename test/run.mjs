@@ -144,5 +144,8 @@ function solveChamber(g, log) {
   const broken = createStats({ getItem() { throw new Error('blocked'); }, setItem() { throw new Error('blocked'); } });
   broken.startRun(); broken.recordWin(500);
   ok(broken.data.bestScore === 500 && broken.data.wins === 1, 'stats gracefully fall back when storage throws');
+  const notes = []; const ag = new Game({ show() {}, hud() {}, announce(m) { notes.push(m); } }, { read: () => idle }, () => 0.5);
+  ag.start(); ag.pause(); ag.pause(); ag.over('Time ran out');
+  ok(notes.some((n) => /paused/i.test(n)) && notes.some((n) => /resumed/i.test(n)) && notes.some((n) => /Game over/i.test(n)), 'accessibility live announcements fire for pause, resume, and game over');
 }
 console.log(fails ? `${fails} FAILED` : 'ALL PASSED'); process.exit(fails ? 1 : 0);

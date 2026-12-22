@@ -2,8 +2,9 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>[G0676] Fjord Bolometer</title><link rel="stylesheet" href="styles/main.css"></head>
 <body data-scene="menu" data-level="1">
+<div id="sr" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 <header id="hud" aria-label="Status">
-<div>LEVEL <b id="lvl">1 / 6</b></div><div>SCORE <b id="score">0</b></div><div>HULL <progress id="hull" max="100" value="100"></progress></div>
+<div>LEVEL <b id="lvl">1 / 6</b></div><div>SCORE <b id="score">0</b></div><div>HULL <progress id="hull" max="100" value="100" aria-label="Hull integrity"></progress></div>
 <div>TIME <b id="time">0</b></div><div><b id="src">0 / 0 sources</b></div><div>CHAMBER <b id="ch">1/1</b></div>
 <div>FRICTION <b id="fr" class="high">HIGH</b></div><div>BLOCKED <b id="blk">–</b></div>
 <div class="btns"><button id="mbtn" aria-pressed="false" title="Toggle sound (M)">Sound</button><button id="pbtn">Pause</button><button id="lbtn">Reset Level</button><button id="rbtn">Restart</button></div>
@@ -15,12 +16,12 @@
   <div class="bar"><i id="lvlProg"></i></div>
 </div>
 <main><canvas id="cv" width="800" height="500" tabindex="0" aria-label="Game field"></canvas>
-<div id="touch"><div class="pad"><button data-act="up">▲</button><button data-act="left">◀</button><button data-act="down">▼</button><button data-act="right">▶</button></div><button data-act="scan" class="scan">SCAN</button></div>
-<section class="panel" id="menu"><h1>Fjord Bolometer</h1><p class="sub">Map the hidden heat before the glacier seals the channel.</p>
+<div id="touch" aria-label="Touch controls"><div class="pad"><button data-act="up" aria-label="Move up">▲</button><button data-act="left" aria-label="Move left">◀</button><button data-act="down" aria-label="Move down">▼</button><button data-act="right" aria-label="Move right">▶</button></div><button data-act="scan" class="scan" aria-label="Hold to scan">SCAN</button></div>
+<section class="panel" id="menu" role="dialog" aria-label="Main menu"><h1>Fjord Bolometer</h1><p class="sub">Map the hidden heat before the glacier seals the channel.</p>
 <button id="start" class="big">Start</button>
 <div id="menuStats" class="stats-grid"></div>
-<div class="card"><b>Controls</b><br>WASD / Arrows – thrust · Q / E – rotate sensor · Mouse – aim, hold to scan · Space – scan<br>R – reset level · Esc – pause · Touch: pad, SCAN button, drag to aim</div></section>
-<section class="panel" id="paused"><h2>Paused</h2><p id="pauseInfo" class="sub"></p><div class="card ctrl-grid">
+<div class="card"><b>Controls</b><br>WASD / Arrows – thrust · Q / E – rotate sensor · Mouse – aim, hold to scan · Space – scan<br>R – reset level · Esc/P – pause · M – mute · Touch: pad, SCAN button, drag to aim</div></section>
+<section class="panel" id="paused" role="dialog" aria-modal="true" aria-label="Paused"><h2>Paused</h2><p id="pauseInfo" class="sub"></p><div class="card ctrl-grid">
   <div><b>Move</b><br>WASD / Arrows</div>
   <div><b>Aim Sensor</b><br>Mouse or Q / E</div>
   <div><b>Scan Heat</b><br>Hold Space / Click</div>
@@ -28,8 +29,8 @@
   <div><b>Reset Level</b><br>R key</div>
   <div><b>Legend</b><br>SW = flip friction · Blue = decoy</div>
 </div><div class="row-btns"><button id="resume" class="big">Resume</button><button id="pReset">Reset Level</button><button id="pRestart">Restart</button><button id="m1">Menu</button></div></section>
-<section class="panel" id="levelDone"><h2>Level complete</h2><p id="sum"></p><div id="doneGrid" class="stats-grid"></div><button id="cont" class="big">Continue</button><div class="auto-wrap"><i id="autoBar"></i></div><p class="sub">Advancing automatically…</p></section>
-<section class="panel" id="over"><h2>Game over</h2><p id="reason"></p><div id="overGrid" class="stats-grid"></div><p id="overTip" class="sub tip"></p><div class="row-btns"><button id="retry" class="big">Retry level</button><button id="again">Restart</button><button id="m2">Menu</button></div></section>
-<section class="panel" id="win"><h2>The fjord is mapped!</h2><p id="wsum"></p><div id="winStats" class="stats-grid"></div><div class="row-btns"><button id="again2" class="big">Play again</button><button id="m3">Menu</button></div></section>
+<section class="panel" id="levelDone" role="dialog" aria-modal="true" aria-label="Level complete"><h2>Level complete</h2><p id="sum"></p><div id="doneGrid" class="stats-grid"></div><button id="cont" class="big">Continue</button><div class="auto-wrap"><i id="autoBar"></i></div><p class="sub">Advancing automatically…</p></section>
+<section class="panel" id="over" role="dialog" aria-modal="true" aria-label="Game over"><h2>Game over</h2><p id="reason"></p><div id="overGrid" class="stats-grid"></div><p id="overTip" class="sub tip"></p><div class="row-btns"><button id="retry" class="big">Retry level</button><button id="again">Restart</button><button id="m2">Menu</button></div></section>
+<section class="panel" id="win" role="dialog" aria-modal="true" aria-label="Victory"><h2>The fjord is mapped!</h2><p id="wsum"></p><div id="winStats" class="stats-grid"></div><div class="row-btns"><button id="again2" class="big">Play again</button><button id="m3">Menu</button></div></section>
 </main>
 <script type="module" src="src/main.js"></script></body></html>

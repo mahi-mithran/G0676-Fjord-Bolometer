@@ -13,8 +13,12 @@ export function createInput(canvas, root, on) {
   canvas.addEventListener('pointerdown', (e) => { s.aimTo = pos(e); if (e.pointerType === 'mouse') s.mouse = true; });
   addEventListener('pointerup', () => { s.mouse = false; });
   root.querySelectorAll('[data-act]').forEach((b) => {
-    b.addEventListener('pointerdown', (e) => { e.preventDefault(); s.touch.add(b.dataset.act); });
-    ['pointerup', 'pointerleave', 'pointercancel'].forEach((t) => b.addEventListener(t, () => s.touch.delete(b.dataset.act)));
+    b.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      try { b.setPointerCapture(e.pointerId); } catch {}
+      s.touch.add(b.dataset.act);
+    });
+    ['pointerup', 'pointerleave', 'pointercancel', 'lostpointercapture'].forEach((t) => b.addEventListener(t, () => s.touch.delete(b.dataset.act)));
   });
   return {
     read() {

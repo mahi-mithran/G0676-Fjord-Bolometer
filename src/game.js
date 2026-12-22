@@ -25,10 +25,11 @@ export class Game {
     this.ch = this.L.chambers[this.ci]; this.rig = newRig(60, 250); this.heat = newHeat(this.ch);
     this.bergs.list = []; this.cool = 1; this.tgt = null; this.fx.wake = []; this.signal = heatSignal(this.heat, this.rig);
   }
-  pause() { if (this.scene === 'playing') this.show('paused'); else if (this.scene === 'paused') this.show('playing'); }
+  announce(msg) { this.view.announce?.(msg); }
+  pause() { if (this.scene === 'playing') { this.show('paused'); this.announce('Game paused'); } else if (this.scene === 'paused') { this.show('playing'); this.announce('Game resumed'); } }
   sound(name, mag = 1) { this.view.sfx?.(name, mag); }
   over(reason) {
-    this.sound('over');
+    this.sound('over'); this.announce(`Game over: ${reason}`);
     this.reason = reason;
     const tip = reason === 'Hull destroyed'
       ? 'Watch the red drop lanes and clear them before the calving timer closes.'
@@ -62,7 +63,7 @@ export class Game {
     if (this.scene !== 'playing') return;
     const L = this.L, r = this.rig;
     this.time -= dt; if (this.time <= 0) { this.time = 0; return this.over('Time ran out'); }
-    if (updateFric(this.fric, L, dt)) { this.sound('fric'); this.text(this.fric.mode === 'zero' ? 'ZERO FRICTION' : 'HIGH FRICTION', 400, 60, '#9fe'); fx.shake = 4; }
+    if (updateFric(this.fric, L, dt)) { this.sound('fric'); const fm = this.fric.mode === 'zero' ? 'Zero friction' : 'High friction'; this.announce(fm); this.text(fm.toUpperCase(), 400, 60, '#9fe'); fx.shake = 4; }
     const bump = updateRig(r, a, this.fric.mode, dt, this.ch.walls);
     if (bump && bump.speed > 75) {
       this.sound('bump', Math.min(1, bump.speed / 300));
@@ -81,7 +82,7 @@ export class Game {
     const sc = scanStep(this.heat, r, dt, this.ch.walls || [], this.stats); this.tgt = sc.tgt;
     this.signal = heatSignal(this.heat, r);
     for (const e of sc.ev) {
-      if (e.type === 'reveal') { this.score += 100; this.sound('reveal'); this.text('+100 SOURCE', e.s.x, e.s.y - 20, '#ffb070'); this.burst(e.s.x, e.s.y, '#ff9a3a', 30); this.ring(e.s.x, e.s.y, '#ffcf70', 110, 0.7, 3.5); this.ring(e.s.x, e.s.y, '#ff8a3a', 70, 0.45, 2); fx.shake = 5; if (done(this.heat)) { this.sound('unlock'); this.text('EXIT UNLOCKED', 600, 250, '#7fff9f'); this.ring(GATE.x, GATE.y, '#7fff9f', 130, 0.9, 4); } }
+      if (e.type === 'reveal') { this.score += 100; this.sound('reveal'); this.announce('Heat source mapped'); this.text('+100 SOURCE', e.s.x, e.s.y - 20, '#ffb070'); this.burst(e.s.x, e.s.y, '#ff9a3a', 30); this.ring(e.s.x, e.s.y, '#ffcf70', 110, 0.7, 3.5); this.ring(e.s.x, e.s.y, '#ff8a3a', 70, 0.45, 2); fx.shake = 5; if (done(this.heat)) { this.sound('unlock'); this.announce('Exit unlocked'); this.text('EXIT UNLOCKED', 600, 250, '#7fff9f'); this.ring(GATE.x, GATE.y, '#7fff9f', 130, 0.9, 4); } }
       else { this.sound('decoy'); this.text('DECOY', e.s.x, e.s.y - 20, '#8ab'); this.burst(e.s.x, e.s.y, '#6a8fb0', 10); this.ring(e.s.x, e.s.y, '#7b9ab8', 65, 0.5, 2); }
     }
     for (const e of updateBergs(this.bergs, L, r, dt, !!this.ch.rush, this.rng)) {
