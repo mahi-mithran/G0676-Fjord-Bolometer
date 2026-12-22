@@ -1,5 +1,5 @@
 import { GATE } from './game.js';
-import { done, RANGE, rayEnd } from './heat.js';
+import { done, RANGE, rayEnd, beamPolygon } from './heat.js';
 export function createRenderer(cv) {
   const g = cv.getContext('2d'), m = document.createElement('canvas'); m.width = 800; m.height = 500; const mg = m.getContext('2d');
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -32,7 +32,33 @@ export function createRenderer(cv) {
       if (b.wt > 0) { g.globalAlpha = 0.3 + 0.3 * Math.sin(c * 12); g.fillStyle = '#ff6a4a'; g.beginPath(); g.ellipse(b.x, 490, b.r * 1.4, 8, 0, 0, 7); g.fill(); g.fillRect(b.x - 2, 0, 4, 26); g.globalAlpha = 1; }
       else { g.fillStyle = '#e8f6ff'; g.beginPath(); for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283, r = b.r * (0.8 + 0.25 * ((i * 7) % 3) / 2); g.lineTo(b.x + Math.cos(a) * r, b.y + Math.sin(a) * r); } g.fill(); }
     }
-    const r = s.rig, aim = rayEnd(r, s.ch.walls || [], RANGE);
+    const r = s.rig, walls = s.ch.walls || [], aim = rayEnd(r, walls, RANGE);
+    if (r.scanning) {
+      const poly = beamPolygon(r, walls, RANGE, 0.12, 11);
+      g.save();
+      g.beginPath(); g.moveTo(poly[0].x, poly[0].y);
+      for (let i = 1; i < poly.length; i++) g.lineTo(poly[i].x, poly[i].y);
+      g.closePath();
+      const bgr = g.createRadialGradient(r.x, r.y, 12, r.x, r.y, RANGE);
+      const pulse = calm ? 0.24 : 0.2 + 0.08 * Math.sin(c * 24);
+      bgr.addColorStop(0, `rgba(255,215,120,${pulse + 0.16})`);
+      bgr.addColorStop(0.55, `rgba(255,155,55,${pulse})`);
+      bgr.addColorStop(1, 'rgba(255,120,40,0.04)');
+      g.fillStyle = bgr; g.fill();
+      g.clip();
+      g.strokeStyle = 'rgba(255,235,175,0.42)'; g.lineWidth = 2;
+      const waves = calm ? [0.45, 0.8] : [0, 0.33, 0.66].map((o) => (c * 0.9 + o) % 1);
+      for (const w of waves) {
+        const rad = 18 + w * (RANGE - 18);
+        g.globalAlpha = calm ? 0.22 : (1 - w) * 0.55;
+        g.beginPath(); g.arc(r.x, r.y, rad, r.ang - 0.14, r.ang + 0.14); g.stroke();
+      }
+      g.restore();
+      g.save(); g.strokeStyle = 'rgba(255,205,115,0.5)'; g.lineWidth = 1.2;
+      g.beginPath(); g.moveTo(poly[0].x, poly[0].y); g.lineTo(poly[1].x, poly[1].y);
+      g.moveTo(poly[0].x, poly[0].y); g.lineTo(poly[poly.length - 1].x, poly[poly.length - 1].y); g.stroke();
+      g.restore();
+    }
     g.save();
     g.strokeStyle = r.scanning ? 'rgba(255,190,90,.85)' : T.glow;
     g.globalAlpha = r.scanning ? 0.7 : 0.42;
@@ -46,7 +72,6 @@ export function createRenderer(cv) {
     g.moveTo(aim.x, aim.y - 9); g.lineTo(aim.x, aim.y - 4); g.moveTo(aim.x, aim.y + 4); g.lineTo(aim.x, aim.y + 9); g.stroke();
     g.restore();
     g.save(); g.translate(r.x, r.y); g.rotate(r.ang);
-    if (r.scanning) { g.fillStyle = `rgba(255,170,60,${0.18 + 0.1 * Math.sin(c * 30)})`; g.beginPath(); g.moveTo(0, 0); g.lineTo(RANGE, -RANGE * 0.1); g.lineTo(RANGE, RANGE * 0.1); g.fill(); }
     g.fillStyle = '#dff3ff'; g.strokeStyle = T.glow; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 14, 0, 7); g.fill(); g.stroke();
     g.fillStyle = T.glow; g.fillRect(4, -3, 22, 6); g.restore();
     if (s.tgt) { g.strokeStyle = '#ffb070'; g.lineWidth = 4; g.beginPath(); g.arc(s.tgt.x, s.tgt.y, 22, -1.57, -1.57 + 6.283 * s.tgt.c); g.stroke(); }

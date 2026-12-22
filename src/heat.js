@@ -17,6 +17,16 @@ export function rayEnd(r, walls = [], max = RANGE, ang = r.ang) {
   if (!blocked) last = max;
   return { x: r.x + dx * last, y: r.y + dy * last, dist: last, blocked };
 }
+/** Builds a wall-clipped fan polygon for the sensor scan beam cone. */
+export function beamPolygon(r, walls = [], max = RANGE, halfAngle = 0.12, rays = 9) {
+  const pts = [{ x: r.x, y: r.y }];
+  for (let i = 0; i < rays; i++) {
+    const t = rays === 1 ? 0 : (i / (rays - 1)) * 2 - 1;
+    const end = rayEnd(r, walls, max, r.ang + t * halfAngle);
+    pts.push({ x: end.x, y: end.y });
+  }
+  return pts;
+}
 export function canSee(r, s, walls = []) {
   const d = Math.hypot(s.x - r.x, s.y - r.y);
   for (let t = 10; t < d; t += 10) if (inWall(r.x + (s.x - r.x) * t / d, r.y + (s.y - r.y) * t / d, walls)) return false;
